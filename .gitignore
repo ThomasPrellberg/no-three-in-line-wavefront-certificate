@@ -1,0 +1,10 @@
+__pycache__/
+target/runs/
+results/
+baseline/results/
+baseline/replayed.txt
+baseline/release
+baseline/audit
+manuscript/*.aux
+manuscript/*.log
+manuscript/*.out

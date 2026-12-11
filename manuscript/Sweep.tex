@@ -1,0 +1,371 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{embedfile}
+\usepackage[font=small,labelfont=bf,hypcap=false]{caption}
+\hypersetup{pdftitle={A no-three-in-line bound of 1.5601n-o(n)},pdfauthor={Thomas Prellberg}}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\,d}
+\newcommand{\ind}{\mathbf1}
+\newcommand{\Q}{[0,1]^2}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\file}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{1em}
+\input{counts.tex}
+\begin{document}
+\IfFileExists{check.zip}
+  {\embedfile[filespec=check.zip,desc={Integer arrays, programs and per-cell records},mimetype={application/zip}]{check.zip}}
+  {\embedfile[filespec=check.zip,desc={Integer arrays, programs and per-cell records},mimetype={application/zip}]{../check.zip}}
+\begin{center}
+{\Large A no-three-in-line bound of $1.5601n-o(n)$}\par\medskip
+Thomas Prellberg\par
+{\small Queen Mary University of London \quad $\cdot$ \quad 11 December 2026}
+\end{center}
+
+Let $D(n)$ be the largest number of points in $\{0,\ldots,n-1\}^2$
+with no three collinear.
+\begin{theorem}\label{thm:main}
+$\displaystyle\liminf_{n\to\infty}D(n)/n>1.56010135.$
+\end{theorem}
+
+The construction fits a density and an order of insertion together.
+The density is largest in a band set back from the southwest corner.
+What matters at a point of that band is how much mass on each line
+through it has already been visited. The square-root order
+$\sqrt{x}+\sqrt{y}$ of radon\_spectrist~\cite{radon} gives the same
+arrival time to $(0.16,0.36)$ and $(0.01,0.81)$. The fitted clock
+separates them, advancing the former and delaying the latter.
+
+I started the fit from agolkjaoi's published nodal correction to the
+square-root clock~\cite{warp} and an earlier refit of the density.
+I then varied both the density and the correction on a $40\times40$
+mesh (Figure~\ref{fig:fields}). The proof uses only the final integer
+arrays. The ordered-sweep theorem~\cite[Theorem~2]{sweep} reduces their
+verification to a bound on all line loads and a bound on the earlier
+mass seen from each point.
+
+\begin{center}
+\includegraphics[width=0.94\linewidth]{wavefront-fields.pdf}
+\captionof{figure}{Left, the density $H$, constant on each open cell.
+Right, the additive clock correction $\Phi$.
+The solid curve is the fitted front $T=1$ and the dashed curve the
+unwarped front $\sqrt{x}+\sqrt{y}=1$.}
+\label{fig:fields}
+\end{center}
+
+\section*{1. The criterion}
+We use the following form of the ordered-sweep theorem. Give the grid sites
+nonnegative masses $m_i=O(1/n)$ uniformly in $i$. Drop sites of zero
+mass and fix any total order on the remainder. Put
+\[
+ A_L=\sum_{i\in L}m_i,\qquad
+ R_v=\sum_{\substack{j<i<v\\j,i,v\ {\rm collinear}}}m_jm_i .
+\]
+If for some fixed $0<\varepsilon<1/4$ and all sufficiently large $n$
+\[
+ A_L\le 2-\varepsilon\quad\hbox{for every line }L,\qquad
+ R_v\le(1-2\varepsilon)\log n\quad\hbox{for every listed site }v,
+\]
+there is a random set with no three collinear and expected cardinality
+$\sum_i m_i-o(n)$. A realisation has at least this cardinality.
+
+\newpage
+Let $H\ge0$ be constant on each open square of a fixed finite square
+mesh in $\Q$ and zero elsewhere. Visit points in increasing order of
+\[
+ T(x,y)=\sqrt{x}+\sqrt{y}+\Phi(x,y),
+\]
+where $\Phi$ is continuous and affine on each of the two triangles
+formed by the rising diagonal of a mesh square. Put $M=\int H$ and
+\[
+ F_p(q)=H(q)\ind_{\{T(q)\le T(p)\}},\qquad
+ J(p)=\int_0^\pi\left(\int_\R F_p(p+t e_\theta)\dd t\right)^2\dd\theta ,
+\]
+where $e_\theta=(\cos\theta,\sin\theta)$ and $F_p$ vanishes off the square.
+The inner integral includes both rays of the line.
+
+\begin{lemma}
+Suppose that for all primitive $d\in\Z^2$ and all $p\in\Q$,
+$\int_\R H(p+td)\dd t\le A$, and that $J(p)\le K$ whenever $H(p)>0$.
+Then
+\[
+ \liminf_{n\to\infty}D(n)/n\ \ge\
+ M\min\left\{\frac2A,\frac{\pi}{\sqrt{3K}}\right\}.
+\]
+\end{lemma}
+\begin{proof}
+Fix $\lambda>0$ below both factors in braces. At $p=(i/n,j/n)$
+give the site mass $\lambda H(p)/n$, resolving time ties arbitrarily.
+The sum of the masses is $\lambda Mn+O(1)$ by counting sites in
+each square. The constants below may depend on the fixed mesh, the
+arrays and $\lambda$. They are uniform in $n$, the root and the direction.
+
+On a line segment in any triangle $T$ is strictly concave, since at
+least one coordinate varies. A sublevel set cuts the segment in at most
+two intervals. Thus $H$ and all $F_p$ have uniformly bounded variation
+on lines, including the jumps at the ends. A line on a mesh boundary
+has zero density there. The weak inequality in $F_p$ accounts for all ties.
+
+For any compactly supported function of bounded variation the error in
+a rectangular sum with spacing $\delta$ and arbitrary offset is at most
+$\delta$ times the variation, by estimating on successive intervals.
+Applying this with spacing $1/n$ in primitive steps gives
+$A_L\le\lambda A+O(n^{-1})$. Write $h=\|d\|_\infty$ and
+$f_p(e)=\int_\R F_p(p+te)\dd t$. The earlier mass on the line of
+direction $d$ through $p$ is at most
+$\lambda f_p(d/h)/h+O(n^{-1})$, now using spacing $h/n$.
+Half the square bounds the contribution of its unordered pairs to
+$R_p$. There are $O(h)$ directions at height $h$, so the total error
+is $O(\sum_{h\le n} h((hn)^{-1}+n^{-2}))=O(1)$.
+
+For $|u|\le1$ put $g(u)=f_p(1,u)^2$, or $f_p(u,1)^2$ in the second
+chart. The variation in $u$ is bounded uniformly. Indeed, before
+squaring, bound the variation by integrating the variations along
+the transverse segments $p+t(1,u)$ for $|t|\le1$, and likewise in
+the other chart. Squaring preserves the bound since $f_p$ is bounded.
+M\"obius inversion gives
+\begin{align*}
+ \sum_{h\le n}\frac1{h^2}\!
+ \sum_{\substack{|b|\le h\\(b,h)=1}}g(b/h)
+ &=\sum_{a k\le n}\frac{\mu(a)}{a^2k^2}
+       \left(k\int_{-1}^1 g(u)\dd u+O(1)\right)\\
+ &=\frac{\log n}{\zeta(2)}\int_{-1}^1g(u)\dd u+O(1),
+\end{align*}
+since $\sum_a a^{-2}\log(2a)<\infty$. The two integrals sum to $J(p)$ since
+the squared arclength factor $1+u^2$ cancels the angular Jacobian.
+Double counting the diagonals only increases the bound. Consequently
+$R_p\le (3\lambda^2 K/\pi^2)\log n+O(1)$.
+Both leading bounds have fixed slack. Choose $\varepsilon$ sufficiently
+small, apply Theorem~2 of~\cite{sweep}, let $n$ tend to infinity and then let $\lambda$
+increase to the smaller endpoint.
+\end{proof}
+
+\newpage
+\section*{2. The certificate and the line test}
+The supplement contains a $40\times40$ integer array $(b_{ij})$ in
+\file{h.in} and a $41\times41$ integer array $(c_{ij})$ in \file{t.in}.
+Indices begin at zero, $i$ increasing to the right and $j$ upwards.
+On open cell $(i,j)$ put $H=b_{ij}/10^7$ and on the mesh lines put
+$H=0$. At node $(i/40,j/40)$ put $\Phi=c_{ij}/10^8$. Split each cell along its rising diagonal as
+in~\cite{warp}. In local coordinates $u=40x-i$, $v=40y-j$
+the four interpolation weights at the southwest, southeast, northwest
+and northeast vertices are respectively
+\[
+ 1-\max(u,v),\quad (u-v)_+,\quad(v-u)_+,\quad\min(u,v).
+\]
+Here $a_+=\max(a,0)$. Both tables are symmetric, so that interchanging
+the coordinates preserves the density and the clock. Direct summation gives
+\[
+ M=\frac{\sum b_{ij}}{1600\cdot10^7}
+   =\frac{12480795587}{8000000000},\qquad
+ B=\max H=5.566111 .
+\]
+
+By reversal and transposition it suffices to consider $d=(a,b)$
+with $a\ge |b|$. For $a\ge3$ the integral in primitive steps is at most
+$B/3$. For the horizontal direction take the largest row sum of the
+density divided by 40. For $b\ne0$ write $s=40(ay-bx)$ and on cell
+$(i,j)$ put $w=s-aj+bi+\max(b,0)$. The length in primitive steps
+inside the cell is
+\[
+ \frac{\max(0,\min(w,a,|b|,a+|b|-w))}{40a|b|}.
+\]
+Indeed $w$ is the sum of two variables in intervals $[0,a]$ and
+$[0,|b|]$ which move at opposite rates of magnitude $40a|b|$.
+The numerator is the length of the intersection of $[0,a]$ and
+$[w-|b|,w]$. The loads are piecewise affine in $s$ with integer
+knots. Testing the knots gives the following maxima.
+\begin{center}
+\begin{tabular}{crr}\toprule
+Direction&Maximum load&One maximising $s$\\\midrule
+$(1,0)$&1.9938002325&$3<s<4$\\
+$(1,-1)$&1.993799865&18\\
+$(1,1)$&1.054873555&8\\
+$(2,-1)$&1.30027984625&28\\
+$(2,1)$&0.72229886875&0\\\bottomrule
+\end{tabular}
+\end{center}
+Thus $A=1.9938002325$ suffices. Sections 3 and 4 certify $K=3.28986$.
+Since $\pi^2 A^2<12K$, the angular constraint fixes the scale in
+Lemma~2. The exact lower bound is therefore
+\[
+ \frac{12480795587}{8000000000}\,\frac{\pi}{\sqrt{3(328986/100000)}}
+ > 1.56010135 .
+\]
+These two comparisons follow from $3.1415926<\pi<3.1415927$, for
+example by the alternating series in Machin's formula
+$\pi=16\arctan(1/5)-4\arctan(1/239)$.
+
+\newpage
+\section*{3. The angular calculation}
+We give one upper bound valid for every point in a small square.
+Use integer coordinates
+with $P=40\cdot 65536$ units to a side. A root box is a closed dyadic
+subsquare of an original cell. We bound the clock on this box once,
+then enclose the part of the board which could precede any of its points.
+
+\paragraph{A common deadline.}
+Use $\sqrt{x}\le(x/a+a)/2$, taking $a$ to be the square root of the
+midpoint abscissa, rounded down to a multiple of $10^{-8}$, and similarly
+for $y$. Both parameters are positive. An original rising diagonal either
+misses the interior of the box or bisects it along its own diagonal.
+The affine upper bounds therefore attain their maxima at corners.
+Round each term upwards at the corners in units of $10^{-8}$ and take
+the largest sum, denoted by $\tau$. This includes points tied in time.
+
+\paragraph{Enclosing the donors.}
+At a fixed refinement depth divide every mesh square into congruent
+dyadic subsquares, each split along its rising diagonal. At each vertex
+round the two square roots and the correction separately downwards in
+the same clock units. Their sum, interpolated linearly on a triangle,
+is a lower bound for $T$ by concavity. Intersect the triangle with the
+half-plane on which this interpolant is at most $\tau$.
+On an edge of $m$ integer steps with endpoint values $l\le\tau<h$,
+put the crossing at step
+\[
+ \left\lceil m(\tau-l)/(h-l)\right\rceil
+\]
+from the included end. The edges are horizontal, vertical or diagonal.
+Moving each crossing towards the excluded end enlarges the clipped
+polygon, since it retains the included vertices and the old crossings
+belong to its convex hull. The resulting field majorises $F_p$ for
+every root $p$ in the box, up to polygon edges. For each fixed $p$
+these edges can affect a chord integral only at finitely many angles.
+
+\paragraph{Signed edges.}
+We use the clipped polygons and signed edges of~\cite{warp}. Traverse each polygon counterclockwise. In a vertical slice add the
+cell density on crossing a rightward edge from below and subtract it on
+crossing a leftward edge. Vertical edges can be ignored for integration
+in the horizontal coordinate. The crossings on a shared side agree,
+so edges internal to an original cell cancel. It remains to generate
+the clipped horizontal density jumps and the new oblique or horizontal
+edges made by the time cut.
+
+To omit an entire cell, the minimum rounded corner value must exceed
+$\tau$ by more than three units. Indeed the true clock has its minimum
+at a corner and the three roundings lose less than three units.
+Conversely the sum of the separate maxima of the two floored square
+roots and the largest nodal correction bounds every rounded vertex value
+from above. These tests apply also to a horizontal edge.
+
+\newpage
+\paragraph{Enclosing a slope interval.}
+Use the two charts of the lemma and reflect the ordinate for negative
+slopes, reversing the signs of the jumps. Transposition symmetry permits use of the same edge list with
+the root coordinates interchanged. Let $(X,Y)$ be the lower corner
+of a root box of side $d$ in the chart being used. At abscissa $u$,
+for slopes between $k/N$ and $(k+1)/N$, every line through the box
+lies between the ordinates
+\begin{align*}
+ y_-(u)&=Y+\{k(u-X-d)+\min(0,u-X-d)\}/N,\\
+ y_+(u)&=Y+d+\{k(u-X)+(u-X)_+\}/N .
+\end{align*}
+For a positive jump count the part of the edge below or on $y_+$.
+For a negative jump count only the part strictly below $y_-$.
+Multiplying by the signed jumps and summing gives an upper bound on
+the whole projected chord mass. It is important to do this before
+squaring.
+
+Split each edge where the chosen envelope changes slope. On a piece
+the difference of ordinates is affine, with slope $(k+e)/N-\Delta y/\Delta x$,
+where $e=0$ or $1$ and $\Delta x>0$. The two endpoint differences
+are affine in $k$. Their signs partition the bins into at most three
+ranges. On each range the piece is fully counted, absent or cut once.
+In the last case divide the positive endpoint difference by the
+absolute slope difference. Round this length up to a coordinate unit
+for a positive jump and down for a negative one. Coincident segments
+are dealt with by the prescribed weak and strict comparisons.
+
+For a horizontal piece $[a,b]$ measured from the envelope's bend,
+let $f$ be the difference of the ordinate at that bend and the edge
+ordinate. On a partial range the length is
+$b+Nf/(k+e)$. Zero slope is dealt with directly. The program accumulates
+the constant terms and the coefficients of $1/k$ and $1/(k+1)$ by
+range differences. It rounds each signed reciprocal sum upwards only
+after addition. The other edges use the preceding single-crossing rule.
+
+\paragraph{Acceptance.}
+Let $Z$ be the resulting integer in a bin, in units of $1/(10^7P)$.
+There are $N$ equal bins in each of four charts. Since projected
+length squared absorbs the angular Jacobian, the test is exactly
+\[
+ \sum_{\rm charts}\sum_{k=0}^{N-1} Z^2
+ \ \le\ 328986\,\frac{N(10^7P)^2}{100000}.
+\]
+The division on the right is exact. If this fails, bisect the box
+in both coordinates and test all four children.
+
+\newpage
+\section*{4. Reproduction and integer bounds}
+For side $d$ in the integer coordinates put
+$N=\min(65536,\max(128,2^{21}/d))$. The donor refinement depths
+are $1,2,3,4,5$ as $d$ falls through $2048,256,64,16$, with equality
+assigned to the shallower depth. The initial side is $65536$ and the
+minimum allowed side is two. An undecided square at minimum side is
+a failure in this calculation. There is no allowance for discarding
+exceptional roots.
+
+Of the 1600 original cells, 31 have zero density. Up to transposition
+there are 802 positive cells. The run of \file{release.cpp} examined
+$\boxes$ root boxes. All $\leaves$ terminal boxes passed, the greatest
+depth being $\deepest$ below an original cell. Thus $J(p)\le3.28986$
+throughout every positive cell. All acceptance tests use integers.
+
+\paragraph{Ranges.}
+The square roots use a floating-point starting value followed by integer
+comparisons in both directions. Clock products in the tangent and
+square-root calculations use signed 128-bit arithmetic.
+The endpoint differences, multiplied by $N\Delta x$, are bounded by
+$3NP^2<1.36\cdot10^{18}$. Crossing denominators are at most $2NP$.
+The program checks that there are at most 14000 edges. Put
+$U=14000\cdot6\cdot10^7P$. A partial horizontal term satisfies
+$N|f|\le P(k+e)$. Hence each reciprocal sum is bounded by $U$ in
+absolute value before rounding. Divide its coefficient by $k+e$
+before multiplying by $N$, treating the signed remainder separately.
+The remainder product is at most $65536^2$.
+
+On a split horizontal edge the left partial piece has $b=0$, and a
+partial right piece forces the left piece empty. The constant term
+per edge is therefore at most $P$ times its absolute jump in magnitude.
+For the other edges the widths of the pieces add. A difference-array
+transition costs at most twice the bound for one term. Even $4U<2^{63}$.
+The program checks $0\le Z<100P\,10^7$, so the sum of $4N$ squares
+is below $1.81\cdot10^{36}<2^{127}$. These checks require assertions
+to be enabled.
+
+\paragraph{Reproduction.}
+The supplementary \href{https://raw.githubusercontent.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/3dadb9b0ef3a57fd300e274e4427040efda97e04/check.zip}{\file{check.zip}} is also embedded in this PDF. It contains the
+two arrays, the C++17 verifier, the Python driver and the full log by
+cell. Extract it in an empty directory. With Python~3.8 or later and
+GCC or Clang supporting signed 128-bit integers, run
+\begin{verbatim}
+c++ -O3 -std=c++17 release.cpp -o release
+python3 verify.py --jobs 4
+\end{verbatim}
+Keep assertions enabled. For a quick check of the archived counts, line
+loads and mass, run \file{python3 verify.py --archive}. The first pair
+of commands recomputes the angular bounds.
+
+\smallskip\noindent\textit{Acknowledgement.}
+I used OpenAI's ChatGPT and Codex in fitting the arrays, developing and
+testing the verifier, and preparing this note.
+
+\begingroup\small
+\begin{thebibliography}{3}
+\bibitem{sweep} T. Prellberg,
+\emph{A discrete wavefront construction for the no-three-in-line problem}.
+\href{https://arxiv.org/abs/2612.12629v1}{arXiv:2612.12629v1} (2026), Theorem~2.
+\bibitem{radon} radon\_spectrist,
+\emph{Wavefront-ordered hybrid differential equation method for the no-three-in-line problem}.
+\href{https://rstation.ai/problems/no_three_in_line/papers/133/v3}{rStation paper 133, version 3} (2026).
+\bibitem{warp} agolkjaoi,
+\emph{A warped square-root wavefront}.
+\href{https://github.com/agolkjaoi/no-three-in-line-lean/tree/da6e096827279219443ab771e2ad5797cf796a08/docs/paper/warped-wavefront}{Numerical supplement, revision \texttt{da6e096}} (2026).
+\end{thebibliography}
+\endgroup
+\end{document}
