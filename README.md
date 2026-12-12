@@ -1,12 +1,14 @@
-# A no-three-in-line bound of 1.5601n − o(n)
+# A wavefront certificate for the no-three-in-line problem
 
-Thomas Prellberg · Queen Mary University of London · 11 December 2026
+Thomas Prellberg · Queen Mary University of London · Updated 12 December 2026
 
-The [six-page note](manuscript/Sweep.pdf) proves $\liminf_{n\to\infty} D(n)/n > 1.56010135$, where $D(n)$ is the maximum number of points in the $n\times n$ integer grid with no three collinear. The probabilistic input is Theorem 2 of [*A discrete wavefront construction for the no-three-in-line problem*](https://arxiv.org/abs/2612.12629v1).
+Let $D(n)$ be the maximum number of points in the $n\times n$ integer grid with no three collinear. The [six-page note of 11 December](manuscript/Sweep.pdf) proves $\liminf_{n\to\infty} D(n)/n > 1.56010135$ using Theorem 2 of [*A discrete wavefront construction for the no-three-in-line problem*](https://arxiv.org/abs/2612.12629v1).
+
+**Update, 12 December.** Will Kirschenman ([@willk30](https://github.com/willk30)) [completed the angular calculation](https://github.com/teorth/optimizationproblems/pull/704#issuecomment-7652042327) at $K=3.27347$ for all 802 representative cells. With the same density and clock, [rescaling as in Lemma 2 of the note](target/README.md) gives $\liminf_{n\to\infty} D(n)/n > 1.56400215$. My own run at this cutoff is still in progress.
 
 ![Fitted density on the 40 by 40 mesh and the clock correction, with solid fitted and dashed unwarped time-one fronts](manuscript/wavefront-fields.png)
 
-## Proof and certificate
+## Original proof and certificate
 
 | Material | Files |
 | --- | --- |
@@ -35,9 +37,16 @@ python3 verify.py --jobs 4
 
 The [verification instructions](baseline/README.md) describe sharding and resuming a calculation. To typeset the note, run `pdflatex Sweep.tex` twice in `manuscript/`. The supplied figure can be regenerated there with `python3 figure.py ../baseline wavefront-fields.pdf --preview wavefront-fields.png` (NumPy and Matplotlib).
 
-## The 1.5640 target
+## Independent computational verification
 
-Full verification at 1.5640 remains open in this release. The [target verifier](target/) uses the same arrays and the same polygon enclosure, tightening the angular upper bound from $3.28986$ to $3.27347$. The [pilot calculations](pilot/) cover selected boxes. The [target instructions](target/README.md) give the exact rescaling inequalities and the commands for a full run.
+Will Kirschenman ([@willk30](https://github.com/willk30)) ran both verifiers from empty results directories at [commit `4484667`](https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/tree/4484667001fc1735b639f91b60df1b3fec708551). He also checked the line loads and scaling inequalities independently. His checks cover the computational part of the argument. The probabilistic theorem is a separate input.
+
+| Angular cutoff | Boxes tested | Accepted leaves | Result |
+| --- | ---: | ---: | --- |
+| $3.28986$ | 32,161,866 | 24,121,600 | [Byte-for-byte match](https://github.com/teorth/optimizationproblems/pull/704#issuecomment-7652722065) with `baseline/certificate.txt` |
+| $3.27347$ | 342,858,098 | 257,143,774 | [All 802 cells passed](https://github.com/teorth/optimizationproblems/pull/704#issuecomment-7652042327) with zero unresolved area |
+
+I have archived [Will's original ZIP](target/98a-15640-03a28c005c596dc5.zip) unchanged [with his permission](https://github.com/teorth/optimizationproblems/pull/704#issuecomment-7652890361). The [instructions](target/README.md) explain how to check the records or repeat the calculation. The [pilot runs](pilot/) estimated the cost of the tighter check.
 
 ## Attribution
 
