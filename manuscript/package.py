@@ -1,4 +1,4 @@
-"""Build the PDF supplement and typeset counts from the checked whole-cell records."""
+"""Build the PDF supplement after comparing both runs at every depth."""
 from hashlib import sha256
 from pathlib import Path
 import sys
@@ -23,13 +23,15 @@ def build():
 
     paths = ['baseline/h.in', 'baseline/t.in', 'baseline/lines.py',
              'target/angular.cpp', 'target/check.py', 'target/README.md',
-             'target/98a-15640-03a28c005c596dc5.zip', 'third-party/agolkjaoi-LICENSE.txt']
+             'target/98a-15640-03a28c005c596dc5.zip', 'target/quarters.zip',
+             'third-party/agolkjaoi-LICENSE.txt']
     files = {name: (ROOT / name).read_bytes() for name in paths}
     files['README.txt'] = (
         'Thomas Prellberg, A no-three-in-line bound of 1.56400215n-o(n), 12 December 2026\n\n'
         'From this directory run: python3 target/check.py --archive\n'
-        'See target/README.md for the full computation and the original report by\n'
-        'Will Kirschenman (@willk30), whose unchanged ZIP is included in target/.\n'
+        'This compares my 3,208 quarter-cells with the 802 whole cells\n'
+        'checked by Will Kirschenman (@willk30). His ZIP is included unchanged.\n'
+        'See target/README.md to reproduce either calculation.\n'
     ).encode('ascii')
     files['SHA256SUMS'] = ''.join(sha256(data).hexdigest() + '  ' + name + '\n'
                                   for name, data in sorted(files.items())).encode('ascii')

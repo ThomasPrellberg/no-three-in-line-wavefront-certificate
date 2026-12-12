@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
 from hashlib import sha256
 from io import BytesIO
+from itertools import zip_longest
 import json
 import os
 from pathlib import Path
@@ -19,6 +20,7 @@ SIDE = 65536
 GOAL = Fraction('1.56400215')
 K = Fraction(327347, 100000)
 ARCHIVE_SHA256 = 'b17d56310b1886c9267dc10b07ec4fd6c5ec34dea0c2db786117576f55127139'
+QUARTERS_SHA256 = '9bf33062fd123a444ff23b5d3d6151d0c9fad5d9a08307d2876693cbd03f9c35'
 INPUTS = {
     'h.in': 'ab4cb6874e6927d74b2eacaf9d4de473fbfc25386b242f26f710cb60f94b0ec5',
     't.in': '004c26edbf39ab8d4bfcc063c04a6f90ffcafb555085b24e48285ca9e8ec2df2',
@@ -104,7 +106,45 @@ def covered(tile, direct, branches):
 def filename(tile):
     return '%d-%d-%d.json' % tile
 
-def check_archive(roots):
+def root_decisions(roots, output):
+    # Single-box mode, with the same N and donor depth as recurse at side 65536.
+    lines = output.splitlines()
+    assert len(lines) == len(roots)
+    decisions = {}
+    for tile, line in zip(roots, lines):
+        fields = line.split()
+        assert len(fields) == 9 and tuple(map(int, fields[:5])) == tile + (128, 1)
+        assert fields[-1] in ('0', '1')
+        decisions[tile] = int(fields[-1])
+    return decisions
+
+def quarter_counts(roots, fresh_roots=None):
+    data = (ROOT / 'quarters.zip').read_bytes()
+    assert sha256(data).hexdigest() == QUARTERS_SHA256, 'unexpected quarter archive SHA-256'
+    with ZipFile(BytesIO(data)) as archive:
+        decisions = root_decisions(roots, archive.read('roots.txt').decode('ascii'))
+        if fresh_roots is not None:
+            assert decisions == root_decisions(roots, fresh_roots), 'root results differ'
+        lines = archive.read('quarters.jsonl').splitlines()
+    assert len(lines) == 4 * len(roots)
+    records = iter(lines)
+    whole = {}
+    for tile in roots:
+        parts = []
+        for child in children(tile):
+            obj = json.loads(next(records))
+            assert obj['run_id'] == RUN_ID and obj['tile'] == list(child)
+            assert all(type(q) is int for q in obj['tile'])
+            parts.append(check_summary(child, obj['stdout']))
+        # All four quarters must pass even where a whole-cell run stops at depth 0.
+        whole[tile] = [(1, decisions[tile])]
+        if not decisions[tile]:
+            for level in zip_longest(*parts, fillvalue=(0, 0)):
+                whole[tile].append(tuple(map(sum, zip(*level))))
+    return whole
+
+def check_archive(roots, fresh_roots=None):
+    whole = quarter_counts(roots, fresh_roots)
     data = (ROOT / '98a-15640-03a28c005c596dc5.zip').read_bytes()
     assert sha256(data).hexdigest() == ARCHIVE_SHA256, 'unexpected archive SHA-256'
     names = ['records/' + RUN_DIR + '/' + filename(tile) for tile in roots]
@@ -118,6 +158,7 @@ def check_archive(roots):
             assert obj['run_id'] == RUN_ID and obj['tile'] == list(tile)
             assert all(type(q) is int for q in obj['tile'])
             counts = check_summary(tile, obj['stdout'])
+            assert counts == whole[tile], 'different counts at %r' % (tile,)
             tested += sum(t for t, p in counts)
             accepted += sum(p for t, p in counts)
             depth = max(depth, len(counts) - 1)
@@ -126,11 +167,16 @@ def check_archive(roots):
     assert (tested, accepted, depth) == (342858098, 257143774, 14)
     return tested, accepted, depth
 
-def report_archive(roots):
-    tested, accepted, depth = check_archive(roots)
-    print('ARCHIVE PASS. Will Kirschenman (@willk30), 802/802 cells, zero unresolved area.')
+def report_archive(roots, fresh_roots=None):
+    tested, accepted, depth = check_archive(roots, fresh_roots)
+    print('ARCHIVE PASS. Will Kirschenman (@willk30), 802 whole cells. Thomas Prellberg, 3,208 quarters.')
+    print('Counts agree at every depth for all 802 cells after regrouping. Zero unresolved area.')
     print(f'{tested:,} boxes tested, {accepted:,} accepted leaves, maximum depth {depth}.')
-    print('Saved records and exact inequalities checked for 1.56400215. No new angular computation.')
+    print('Exact inequalities checked for 1.56400215.')
+    if fresh_roots is None:
+        print('Checked saved records only. No new angular computation.')
+    else:
+        print('Recomputed all 802 initial box decisions. Descendants checked from saved records.')
 
 def run_tile(tile, exe, baseline, folder):
     started = time.monotonic()
@@ -155,7 +201,8 @@ def main():
         raise RuntimeError('Python assertions must be enabled')
     parser = argparse.ArgumentParser(description=__doc__)
     action = parser.add_mutually_exclusive_group(required=True)
-    action.add_argument('--archive', action='store_true', help='check the saved replay and exact inequalities')
+    action.add_argument('--archive', action='store_true', help='compare both saved runs and check exact inequalities')
+    action.add_argument('--roots', action='store_true', help='also recompute the 802 initial box decisions')
     for mode in ('smoke','report','run'):
         action.add_argument('--'+mode, action='store_true')
     parser.add_argument('--baseline', type=Path, default=ROOT.parent / 'baseline')
@@ -175,14 +222,15 @@ def main():
         report_archive(roots)
         return 0
     folder = args.out.resolve() / RUN_DIR
-    folder.mkdir(parents=True, exist_ok=True)
-    direct, branches = records(folder, cells)
+    if args.run or args.report:
+        folder.mkdir(parents=True, exist_ok=True)
+        direct, branches = records(folder, cells)
     if args.report:
         total = sum(covered(p, direct, branches) for p in roots)
         print('%d/802 positive cells covered for K=3.27347 (%d records).' % (total,len(direct)))
         print('RECORDS PASS. Coefficient strictly exceeds 1.56400215.' if total == 802 else 'INCOMPLETE')
         return 0 if total == 802 else 2
-    if args.cell:
+    if args.run and args.cell:
         try:
             point = tuple(map(int, args.cell.split(',')))
         except ValueError:
@@ -196,6 +244,13 @@ def main():
         exe = Path(build) / 'angular'
         compiler = shlex.split(os.environ.get('CXX', 'c++'))
         subprocess.run([*compiler,'-O3','-std=c++17',str(ROOT/'angular.cpp'),'-o',str(exe)], check=True)
+        if args.roots:
+            queries = ''.join('%d %d %d 128 1\n' % tile for tile in roots)
+            result = subprocess.run([str(exe)], cwd=baseline, input=queries,
+                                    capture_output=True, text=True, check=True)
+            assert not result.stderr
+            report_archive(roots, result.stdout)
+            return 0
         if args.smoke:
             # Never produce a proof record from the smoke test.
             with tempfile.TemporaryDirectory() as smoke:
