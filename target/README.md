@@ -8,7 +8,7 @@ The density, clock and polygon enclosure are those of the [original note](../man
 
 $$
 \liminf_{n\to\infty}\frac{D(n)}{n}
-\ge M\min\left\{\frac{2}{A},\frac{\pi}{\sqrt{3K}}\right\}
+\ge M\min\left\lbrace\frac{2}{A},\frac{\pi}{\sqrt{3K}}\right\rbrace
 =\frac{M\pi}{\sqrt{3K}}
 =1.5640021511318214\ldots
 $$
