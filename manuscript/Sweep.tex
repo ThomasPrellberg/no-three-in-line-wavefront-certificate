@@ -5,7 +5,7 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{embedfile}
 \usepackage[font=small,labelfont=bf,hypcap=false]{caption}
-\hypersetup{pdftitle={A no-three-in-line bound of 1.5601n-o(n)},pdfauthor={Thomas Prellberg}}
+\hypersetup{pdftitle={A no-three-in-line bound of 1.56400215n-o(n)},pdfauthor={Thomas Prellberg}}
 \raggedbottom
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -18,19 +18,17 @@
 \setlength{\emergencystretch}{1em}
 \input{counts.tex}
 \begin{document}
-\IfFileExists{check.zip}
-  {\embedfile[filespec=check.zip,desc={Integer arrays, programs and per-cell records},mimetype={application/zip}]{check.zip}}
-  {\embedfile[filespec=check.zip,desc={Integer arrays, programs and per-cell records},mimetype={application/zip}]{../check.zip}}
+\embedfile[filespec=check.zip,desc={Integer arrays, programs and per-cell records},mimetype={application/zip}]{../check.zip}
 \begin{center}
-{\Large A no-three-in-line bound of $1.5601n-o(n)$}\par\medskip
+{\Large A no-three-in-line bound of $1.56400215n-o(n)$}\par\medskip
 Thomas Prellberg\par
-{\small Queen Mary University of London \quad $\cdot$ \quad 11 December 2026}
+{\small Queen Mary University of London \quad $\cdot$ \quad 12 December 2026 \quad $\cdot$ \quad Version 2}
 \end{center}
 
 Let $D(n)$ be the largest number of points in $\{0,\ldots,n-1\}^2$
 with no three collinear.
 \begin{theorem}\label{thm:main}
-$\displaystyle\liminf_{n\to\infty}D(n)/n>1.56010135.$
+$\displaystyle\liminf_{n\to\infty}D(n)/n>1.56400215.$
 \end{theorem}
 
 The construction fits a density and an order of insertion together.
@@ -190,16 +188,20 @@ $(2,-1)$&1.30027984625&28\\
 $(2,1)$&0.72229886875&0\\\bottomrule
 \end{tabular}
 \end{center}
-Thus $A=1.9938002325$ suffices. Sections 3 and 4 certify $K=3.28986$.
+Thus $A=1.9938002325$ suffices. Sections 3 and 4 certify $K=3.27347$.
 Since $\pi^2 A^2<12K$, the angular constraint fixes the scale in
 Lemma~2. The exact lower bound is therefore
 \[
- \frac{12480795587}{8000000000}\,\frac{\pi}{\sqrt{3(328986/100000)}}
- > 1.56010135 .
+ \frac{12480795587}{8000000000}\,\frac{\pi}{\sqrt{3(327347/100000)}}
+ = 1.5640021511318214\ldots > 1.56400215 .
 \]
-These two comparisons follow from $3.1415926<\pi<3.1415927$, for
+For the two strict inequalities it suffices to use $3.1415926535<\pi<3.1415926536$, for
 example by the alternating series in Machin's formula
 $\pi=16\arctan(1/5)-4\arctan(1/239)$.
+
+The \href{https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/blob/4484667001fc1735b639f91b60df1b3fec708551/manuscript/Sweep.pdf}{first version} (11 December) gave $1.56010135$ with $K=3.28986$.
+The improvement comes entirely from tightening the angular bound
+for the same density and clock.
 
 \newpage
 \section*{3. The angular calculation}
@@ -295,7 +297,7 @@ There are $N$ equal bins in each of four charts. Since projected
 length squared absorbs the angular Jacobian, the test is exactly
 \[
  \sum_{\rm charts}\sum_{k=0}^{N-1} Z^2
- \ \le\ 328986\,\frac{N(10^7P)^2}{100000}.
+ \ \le\ 327347\,\frac{N(10^7P)^2}{100000}.
 \]
 The division on the right is exact. If this fails, bisect the box
 in both coordinates and test all four children.
@@ -310,10 +312,11 @@ minimum allowed side is two. An undecided square at minimum side is
 a failure in this calculation. There is no allowance for discarding
 exceptional roots.
 
-Of the 1600 original cells, 31 have zero density. Up to transposition
-there are 802 positive cells. The run of \file{release.cpp} examined
-$\boxes$ root boxes. All $\leaves$ terminal boxes passed, the greatest
-depth being $\deepest$ below an original cell. Thus $J(p)\le3.28986$
+Of the 1600 cells, 31 have zero density, leaving 802 positive cells up to
+transposition. In his \href{https://github.com/teorth/optimizationproblems/pull/704#issuecomment-7652042327}{independent run} of \file{angular.cpp},
+Will Kirschenman (\href{https://github.com/willk30}{\file{@willk30}})
+tested $\boxes$ boxes. All $\leaves$ leaves passed, with maximum
+depth $\deepest$ and zero unresolved area. Thus $J(p)\le3.27347$
 throughout every positive cell. All acceptance tests use integers.
 
 \paragraph{Ranges.}
@@ -339,21 +342,23 @@ is below $1.81\cdot10^{36}<2^{127}$. These checks require assertions
 to be enabled.
 
 \paragraph{Reproduction.}
-The supplementary \href{https://raw.githubusercontent.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/3dadb9b0ef3a57fd300e274e4427040efda97e04/check.zip}{\file{check.zip}} is also embedded in this PDF. It contains the
-two arrays, the C++17 verifier, the Python driver and the full log by
-cell. Extract it in an empty directory. With Python~3.8 or later and
-GCC or Clang supporting signed 128-bit integers, run
+The \href{https://raw.githubusercontent.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/6ef789108273d8f7486b065f61730545a78413b3/check.zip}{supplement \file{check.zip}}, also embedded in this PDF, contains the arrays,
+programs and Kirschenman's original archive. Unpack it in an empty directory.
+With Python~3.8 or later, check the saved counts, mass, line loads and
+scaling by running
 \begin{verbatim}
-c++ -O3 -std=c++17 release.cpp -o release
-python3 verify.py --jobs 4
+python3 target/check.py --archive
 \end{verbatim}
-Keep assertions enabled. For a quick check of the archived counts, line
-loads and mass, run \file{python3 verify.py --archive}. The first pair
-of commands recomputes the angular bounds.
-
-\smallskip\noindent\textit{Acknowledgement.}
-I used OpenAI's ChatGPT and Codex in fitting the arrays, developing and
-testing the verifier, and preparing this note.
+To recompute the angular enclosures, use GCC or Clang with signed
+128-bit integers and C++17. Keep assertions enabled throughout.
+\begin{verbatim}
+python3 target/check.py --run --jobs 4
+python3 target/check.py --report
+\end{verbatim}
+\smallskip\noindent\textit{Acknowledgements.}
+I thank Will Kirschenman for the calculation above and for independently
+checking the line loads and scaling. I used OpenAI's ChatGPT and Codex in
+fitting the arrays, developing and testing the verifier, and preparing this note.
 
 \begingroup\small
 \begin{thebibliography}{3}

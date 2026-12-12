@@ -1,52 +1,54 @@
 # A wavefront certificate for the no-three-in-line problem
 
-Thomas Prellberg · Queen Mary University of London · Updated 12 December 2026
+Thomas Prellberg · Queen Mary University of London · 12 December 2026
 
-Let $D(n)$ be the maximum number of points in the $n\times n$ integer grid with no three collinear. The [six-page note of 11 December](manuscript/Sweep.pdf) proves $\liminf_{n\to\infty} D(n)/n > 1.56010135$ using Theorem 2 of [*A discrete wavefront construction for the no-three-in-line problem*](https://arxiv.org/abs/2612.12629v1).
+Let $D(n)$ be the largest number of points in the $n\times n$ integer grid with no three collinear. In the [six-page note](manuscript/Sweep.pdf) I use [Theorem 2 of *A discrete wavefront construction for the no-three-in-line problem*](https://arxiv.org/abs/2612.12629v1) to prove
 
-**Update, 12 December.** Will Kirschenman ([@willk30](https://github.com/willk30)) [completed the angular calculation](https://github.com/teorth/optimizationproblems/pull/704#issuecomment-7652042327) at $K=3.27347$ for all 802 representative cells. With the same density and clock, [rescaling as in Lemma 2 of the note](target/README.md) gives $\liminf_{n\to\infty} D(n)/n > 1.56400215$. My own run at this cutoff is still in progress.
+$$
+\liminf_{n\to\infty}\frac{D(n)}{n} > 1.56400215.
+$$
+
+The density and clock are the same as in the first version. The improvement comes entirely from a tighter bound on the mass of earlier points seen along lines through a given point. With $M=12480795587/8000000000$, $A=1.9938002325$ and $K=3.27347$, the [scaling in Lemma 2](target/README.md#scaling) gives $M\pi/\sqrt{3K}=1.5640021511318214\ldots$.
 
 ![Fitted density on the 40 by 40 mesh and the clock correction, with solid fitted and dashed unwarped time-one fronts](manuscript/wavefront-fields.png)
 
-## Original proof and certificate
+## Check the result
+
+[Download check.zip](https://raw.githubusercontent.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/6ef789108273d8f7486b065f61730545a78413b3/check.zip) or extract the same attachment from [Sweep.pdf](manuscript/Sweep.pdf). From the unpacked directory or the root of this repository, run
+
+```sh
+python3 target/check.py --archive
+```
+
+This checks the mass, line loads and scaling by rational arithmetic, verifies the file hashes and checks the saved subdivision counts and coverage. To recompute the angular bounds from scratch, start with an empty results directory and run
+
+```sh
+python3 target/check.py --run --jobs 4
+python3 target/check.py --report
+```
+
+Use Python 3.8 or later. Recomputing the angular bounds also requires GCC or Clang with C++17 and signed 128-bit integers. Keep assertions enabled. The [verification instructions](target/README.md) cover resuming and splitting a run.
+
+## Independent computation
+
+Will Kirschenman ([@willk30](https://github.com/willk30)) [completed all 802 representative cells](https://github.com/teorth/optimizationproblems/pull/704#issuecomment-7652042327) at $K=3.27347$ using [commit `4484667`](https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/tree/4484667001fc1735b639f91b60df1b3fec708551). He tested 342,858,098 boxes and accepted 257,143,774 leaves, with maximum depth 14 and zero unresolved area. He also checked the line loads and scaling inequalities independently. His verification covers the computational part of the argument.
+
+I have included [his original ZIP](target/98a-15640-03a28c005c596dc5.zip) unchanged [with his permission](https://github.com/teorth/optimizationproblems/pull/704#issuecomment-7652890361). My own run at this cutoff is still in progress.
+
+## Files
 
 | Material | Files |
 | --- | --- |
 | Note and figure | [PDF](manuscript/Sweep.pdf) · [LaTeX source](manuscript/Sweep.tex) · [plotting script](manuscript/figure.py) |
 | Exact integer arrays | [40 × 40 cell densities](baseline/h.in), in units of $10^{-7}$ · [41 × 41 nodal corrections](baseline/t.in), in units of $10^{-8}$ |
-| Verification | [Angular verifier](baseline/release.cpp) · [line and mass checks](baseline/lines.py) · [driver](baseline/verify.py) · [complete per-cell records](baseline/certificate.txt) |
-| Archived supplement | [Download check.zip](https://raw.githubusercontent.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/3dadb9b0ef3a57fd300e274e4427040efda97e04/check.zip) · [browse the files](baseline/) |
+| Verification | [Angular verifier](target/angular.cpp) · [mass and line checks](baseline/lines.py) · [driver and scaling checks](target/check.py) |
+| Supplement | [check.zip](check.zip) · [packaging script](manuscript/package.py) · [SHA-256 checksums](SHA256SUMS) |
 
-The PDF also embeds the original `check.zip`. Its SHA-256 is `832c926fa9f05f42ef1d8f89e203a3ba346f615f1d4720e5339a9c199e65971c`.
+To typeset the note, run `pdflatex Sweep.tex` twice in `manuscript/`. From the repository root, `python3 manuscript/package.py` rebuilds the supplement and derives the counts in the note from the archived records. To regenerate the figure, run `python3 figure.py ../baseline wavefront-fields.pdf --preview wavefront-fields.png` in `manuscript/` with NumPy and Matplotlib.
 
-### Reproduction
+## First version
 
-From a fresh clone, check the archived counts and exact line and mass arithmetic with
-
-```sh
-cd baseline
-python3 verify.py --archive
-```
-
-To recompute the angular bounds on all 802 representative cells, run the following in the same directory, with Python 3.8 or later and GCC or Clang supporting signed 128-bit integers. Keep assertions enabled.
-
-```sh
-c++ -O3 -std=c++17 release.cpp -o release
-python3 verify.py --jobs 4
-```
-
-The [verification instructions](baseline/README.md) describe sharding and resuming a calculation. To typeset the note, run `pdflatex Sweep.tex` twice in `manuscript/`. The supplied figure can be regenerated there with `python3 figure.py ../baseline wavefront-fields.pdf --preview wavefront-fields.png` (NumPy and Matplotlib).
-
-## Independent computational verification
-
-Will Kirschenman ([@willk30](https://github.com/willk30)) ran both verifiers from empty results directories at [commit `4484667`](https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/tree/4484667001fc1735b639f91b60df1b3fec708551). He also checked the line loads and scaling inequalities independently. His checks cover the computational part of the argument. The probabilistic theorem is a separate input.
-
-| Angular cutoff | Boxes tested | Accepted leaves | Result |
-| --- | ---: | ---: | --- |
-| $3.28986$ | 32,161,866 | 24,121,600 | [Byte-for-byte match](https://github.com/teorth/optimizationproblems/pull/704#issuecomment-7652722065) with `baseline/certificate.txt` |
-| $3.27347$ | 342,858,098 | 257,143,774 | [All 802 cells passed](https://github.com/teorth/optimizationproblems/pull/704#issuecomment-7652042327) with zero unresolved area |
-
-I have archived [Will's original ZIP](target/98a-15640-03a28c005c596dc5.zip) unchanged [with his permission](https://github.com/teorth/optimizationproblems/pull/704#issuecomment-7652890361). The [instructions](target/README.md) explain how to check the records or repeat the calculation. The [pilot runs](pilot/) estimated the cost of the tighter check.
+[Version 1.0](https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/tree/4484667001fc1735b639f91b60df1b3fec708551) of 11 December gave **1.56010135** at $K=3.28986$. The [original certificate](baseline/) remains reproducible. Will Kirschenman [matched its records byte for byte](https://github.com/teorth/optimizationproblems/pull/704#issuecomment-7652722065). The [pilot runs](pilot/) estimated the cost of tightening the angular bound.
 
 ## Attribution
 

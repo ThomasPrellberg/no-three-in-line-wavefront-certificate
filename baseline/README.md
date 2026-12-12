@@ -1,13 +1,19 @@
-# An angular certificate for the no-three-in-line bound 1.56010135
+# Version 1.0 · 11 December 2026 · 1.56010135
+
+This directory preserves the first calculation at $K=3.28986$.
+The [current certificate](../target/README.md) for **1.56400215** uses the
+same `h.in`, `t.in` and `lines.py` with the tighter cutoff $K=3.27347$.
+For the current calculation run `python3 target/check.py --archive` from
+the repository root.
 
 The only external mathematical input is Theorem 2 of T. Prellberg,
 A discrete wavefront construction for the no-three-in-line problem
-([arXiv:2612.12629v1](https://arxiv.org/abs/2612.12629v1)). See [Sweep.pdf](../manuscript/Sweep.pdf) for the proof,
+([arXiv:2612.12629v1](https://arxiv.org/abs/2612.12629v1)). See [the original note](https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/blob/4484667001fc1735b639f91b60df1b3fec708551/manuscript/Sweep.pdf) for the proof,
 including the passage from this continuous calculation to the lattice.
 
-## Reproduction
+## Reproducing version 1.0
 
-Run the following from this directory or from a fresh extraction of [check.zip](../check.zip),
+Run the following from this directory or from a fresh extraction of [the original check.zip](https://raw.githubusercontent.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/4484667001fc1735b639f91b60df1b3fec708551/check.zip),
 with Python 3.8 or later and a GCC or Clang C++17 compiler supporting
 signed __int128. Use a 64-bit platform. No third-party Python package
 is required. Assertions are part of the checks. Do not use -DNDEBUG
@@ -68,8 +74,8 @@ functions. This is a diagnostic, not a second proof. A warning about
 the renamed, unused main function in this optional harness is harmless.
 audit.log records a run. No sanitizer is needed for the main verifier.
 
-## Typesetting
+## Typesetting the original note
 
-Run `pdflatex Sweep.tex` twice in `manuscript/`. The numerical tables are supplied
-in the supplement and the figure in the note is generated from them. The README
-inside the preserved `check.zip` describes the earlier typesetting layout.
+In a checkout of [v1.0](https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/tree/4484667001fc1735b639f91b60df1b3fec708551), run `pdflatex Sweep.tex` twice in `manuscript/`. This embeds
+the original supplement, whose SHA-256 is
+`832c926fa9f05f42ef1d8f89e203a3ba346f615f1d4720e5339a9c199e65971c`.
