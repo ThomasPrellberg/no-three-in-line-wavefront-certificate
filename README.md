@@ -14,13 +14,13 @@ The density and clock are the same as in the first version. The improvement come
 
 ## Check the result
 
-[Download check.zip](https://raw.githubusercontent.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/6ef789108273d8f7486b065f61730545a78413b3/check.zip) or extract the same attachment from [Sweep.pdf](manuscript/Sweep.pdf). From the unpacked directory or the root of this repository, run
+[Download check.zip](https://raw.githubusercontent.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/c3f09acd72fb7e95cc8f5a9224be40c9b59973a5/check.zip) or extract the same attachment from [Sweep.pdf](manuscript/Sweep.pdf). From the unpacked directory or the root of this repository, run
 
 ```sh
 python3 target/check.py --archive
 ```
 
-This checks the mass, line loads and scaling by rational arithmetic, verifies the file hashes and checks the saved subdivision counts and coverage. To recompute the angular bounds from scratch, start with an empty results directory and run
+This checks the mass, line loads and scaling by rational arithmetic, verifies the file hashes and compares the two sets of saved records. To recompute the angular bounds from scratch, start with an empty results directory and run
 
 ```sh
 python3 target/check.py --run --jobs 4
@@ -31,9 +31,11 @@ Use Python 3.8 or later. Recomputing the angular bounds also requires GCC or Cla
 
 ## Independent computation
 
-Will Kirschenman ([@willk30](https://github.com/willk30)) [completed all 802 representative cells](https://github.com/teorth/optimizationproblems/pull/704#issuecomment-7652042327) at $K=3.27347$ using [commit `4484667`](https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/tree/4484667001fc1735b639f91b60df1b3fec708551). He tested 342,858,098 boxes and accepted 257,143,774 leaves, with maximum depth 14 and zero unresolved area. He also checked the line loads and scaling inequalities independently. His verification covers the computational part of the argument.
+Will Kirschenman ([@willk30](https://github.com/willk30)) [ran the angular verifier](https://github.com/teorth/optimizationproblems/pull/704#issuecomment-7652042327) at $K=3.27347$ using [commit `4484667`](https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/tree/4484667001fc1735b639f91b60df1b3fec708551). He also checked the line loads and scaling inequalities independently. His verification covers the computational part of the argument. I have included [his original ZIP](target/98a-15640-03a28c005c596dc5.zip) unchanged [with his permission](https://github.com/teorth/optimizationproblems/pull/704#issuecomment-7652890361).
 
-I have included [his original ZIP](target/98a-15640-03a28c005c596dc5.zip) unchanged [with his permission](https://github.com/teorth/optimizationproblems/pull/704#issuecomment-7652890361). My own run at this cutoff is still in progress.
+Will started from the 802 positive cells up to transposition. I started from their 3,208 quarters and tested the whole cells separately. Both runs finished on 12 December 2026 with zero unresolved area.
+
+[Counting from whole cells](target/README.md#why-the-totals-differ), **the two runs agree for every cell at every depth**. In total, 342,858,098 boxes were tested and 257,143,774 leaves accepted, with maximum depth 14.
 
 ## Files
 
@@ -42,6 +44,7 @@ I have included [his original ZIP](target/98a-15640-03a28c005c596dc5.zip) unchan
 | Note and figure | [PDF](manuscript/Sweep.pdf) · [LaTeX source](manuscript/Sweep.tex) · [plotting script](manuscript/figure.py) |
 | Exact integer arrays | [40 × 40 cell densities](baseline/h.in), in units of $10^{-7}$ · [41 × 41 nodal corrections](baseline/t.in), in units of $10^{-8}$ |
 | Verification | [Angular verifier](target/angular.cpp) · [mass and line checks](baseline/lines.py) · [driver and scaling checks](target/check.py) |
+| Saved calculations | [Kirschenman’s whole cells](target/98a-15640-03a28c005c596dc5.zip) · [Prellberg’s quarter-cells](target/quarters.zip) |
 | Supplement | [check.zip](check.zip) · [packaging script](manuscript/package.py) · [SHA-256 checksums](SHA256SUMS) |
 
 To typeset the note, run `pdflatex Sweep.tex` twice in `manuscript/`. From the repository root, `python3 manuscript/package.py` rebuilds the supplement and derives the counts in the note from the archived records. To regenerate the figure, run `python3 figure.py ../baseline wavefront-fields.pdf --preview wavefront-fields.png` in `manuscript/` with NumPy and Matplotlib.

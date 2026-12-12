@@ -313,11 +313,14 @@ a failure in this calculation. There is no allowance for discarding
 exceptional roots.
 
 Of the 1600 cells, 31 have zero density, leaving 802 positive cells up to
-transposition. In his \href{https://github.com/teorth/optimizationproblems/pull/704#issuecomment-7652042327}{independent run} of \file{angular.cpp},
+transposition. In his \href{https://github.com/teorth/optimizationproblems/pull/704#issuecomment-7652042327}{independent run},
 Will Kirschenman (\href{https://github.com/willk30}{\file{@willk30}})
 tested $\boxes$ boxes. All $\leaves$ leaves passed, with maximum
-depth $\deepest$ and zero unresolved area. Thus $J(p)\le3.27347$
-throughout every positive cell. All acceptance tests use integers.
+depth $\deepest$. I started from the 3208 quarter-cells and tested the
+802 whole cells separately. With whole cells as the starting boxes,
+the subdivision counts agree at every depth in every cell. Both left
+zero unresolved area. All acceptance tests use integers. Thus
+$J(p)\le3.27347$ throughout every positive cell.
 
 \paragraph{Ranges.}
 The square roots use a floating-point starting value followed by integer
@@ -342,10 +345,9 @@ is below $1.81\cdot10^{36}<2^{127}$. These checks require assertions
 to be enabled.
 
 \paragraph{Reproduction.}
-The \href{https://raw.githubusercontent.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/6ef789108273d8f7486b065f61730545a78413b3/check.zip}{supplement \file{check.zip}}, also embedded in this PDF, contains the arrays,
-programs and Kirschenman's original archive. Unpack it in an empty directory.
-With Python~3.8 or later, check the saved counts, mass, line loads and
-scaling by running
+The \href{https://raw.githubusercontent.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/c3f09acd72fb7e95cc8f5a9224be40c9b59973a5/check.zip}{supplement \file{check.zip}}, also embedded in this PDF, contains the arrays,
+programs and both archives. Unpack it in an empty directory. With Python~3.8
+or later, compare the records and check the mass, line loads and scaling.
 \begin{verbatim}
 python3 target/check.py --archive
 \end{verbatim}
