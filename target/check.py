@@ -1,8 +1,9 @@
-"""Check the 1.564 angular target using the frozen 40 by 40 data."""
+"""Check the bound 1.56400215 using the frozen 40 by 40 data."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
 from hashlib import sha256
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -11,18 +12,23 @@ import shlex
 import subprocess
 import tempfile
 import time
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
 SIDE = 65536
-GOAL = Fraction(391, 250)
+GOAL = Fraction('1.56400215')
 K = Fraction(327347, 100000)
+ARCHIVE_SHA256 = 'b17d56310b1886c9267dc10b07ec4fd6c5ec34dea0c2db786117576f55127139'
 INPUTS = {
     'h.in': 'ab4cb6874e6927d74b2eacaf9d4de473fbfc25386b242f26f710cb60f94b0ec5',
     't.in': '004c26edbf39ab8d4bfcc063c04a6f90ffcafb555085b24e48285ca9e8ec2df2',
     'lines.py': 'afe8c46d9df187bb974e97f57d8a999548e61e94988edcd423c468b00dea3e86',
     'angular.cpp': 'a7dcfdcdb57a48fd5c0bda43effdea5c778d625c64b08cc196c205619b0e356d',
 }
-RUN_ID = sha256(json.dumps([str(GOAL), str(K), INPUTS], sort_keys=True).encode()).hexdigest()
+# The original run ID included the historical goal 391/250. The angular
+# calculation depends only on K and the inputs, so its records still apply.
+RUN_ID = sha256(json.dumps(['391/250', str(K), INPUTS], sort_keys=True).encode()).hexdigest()
+RUN_DIR = 'K327347-' + RUN_ID[:16]
 
 def exact_data(baseline):
     for name, digest in INPUTS.items():
@@ -37,6 +43,7 @@ def exact_data(baseline):
     finally:
         os.chdir(previous)
     mass, load = data['M'], data['A']
+    assert data['hi']**2 * load**2 < 12 * K  # The angular constraint binds.
     assert GOAL * load < 2 * mass
     assert 3 * K * GOAL**2 < data['lo']**2 * mass**2
     cells = [(i, j) for i in range(40) for j in range(i, 40) if data['H'][i][j]]
@@ -49,13 +56,16 @@ def check_summary(tile, line):
     assert (x, y, d) == tile and area == d*d and missed == 0
     # words[5] is the rounded diagnostic peak; it plays no part in acceptance.
     calls, covered = 1, 0
+    counts = []
     for entry in words[6:]:
         tested, passed = map(int, entry.split('/'))
         assert tested == calls > 0 and 0 <= passed <= tested and d >= 2
+        counts.append((tested, passed))
         covered += d*d*passed
         calls = 4 * (tested - passed)
         d //= 2
     assert covered == area and calls == 0
+    return counts
 
 def children(tile):
     x, y, d = tile
@@ -94,6 +104,34 @@ def covered(tile, direct, branches):
 def filename(tile):
     return '%d-%d-%d.json' % tile
 
+def check_archive(roots):
+    data = (ROOT / '98a-15640-03a28c005c596dc5.zip').read_bytes()
+    assert sha256(data).hexdigest() == ARCHIVE_SHA256, 'unexpected archive SHA-256'
+    names = ['records/' + RUN_DIR + '/' + filename(tile) for tile in roots]
+    tested = accepted = depth = 0
+    lines = []
+    with ZipFile(BytesIO(data)) as archive:
+        # Exactly one record per whole positive cell, in the upper triangle.
+        assert sorted(n for n in archive.namelist() if n.startswith('records/')) == sorted(names)
+        for tile, name in zip(roots, names):
+            obj = json.loads(archive.read(name))
+            assert obj['run_id'] == RUN_ID and obj['tile'] == list(tile)
+            assert all(type(q) is int for q in obj['tile'])
+            counts = check_summary(tile, obj['stdout'])
+            tested += sum(t for t, p in counts)
+            accepted += sum(p for t, p in counts)
+            depth = max(depth, len(counts) - 1)
+            lines.append('%d %d %d ' % tile + ' '.join('%d/%d' % c for c in counts) + '\n')
+        assert ''.join(lines).encode('ascii') == archive.read('counts.txt')
+    assert (tested, accepted, depth) == (342858098, 257143774, 14)
+    return tested, accepted, depth
+
+def report_archive(roots):
+    tested, accepted, depth = check_archive(roots)
+    print('ARCHIVE PASS. Will Kirschenman (@willk30), 802/802 cells, zero unresolved area.')
+    print(f'{tested:,} boxes tested, {accepted:,} accepted leaves, maximum depth {depth}.')
+    print('Saved records and exact inequalities checked for 1.56400215. No new angular computation.')
+
 def run_tile(tile, exe, baseline, folder):
     started = time.monotonic()
     with tempfile.TemporaryFile(mode='w+') as errors:
@@ -117,6 +155,7 @@ def main():
         raise RuntimeError('Python assertions must be enabled')
     parser = argparse.ArgumentParser(description=__doc__)
     action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument('--archive', action='store_true', help='check the saved replay and exact inequalities')
     for mode in ('smoke','report','run'):
         action.add_argument('--'+mode, action='store_true')
     parser.add_argument('--baseline', type=Path, default=ROOT.parent / 'baseline')
@@ -131,14 +170,17 @@ def main():
         parser.error('need 0 <= shard < count and jobs > 0')
     baseline = args.baseline.resolve()
     cells = exact_data(baseline)
-    folder = args.out.resolve() / ('K327347-' + RUN_ID[:16])
+    roots = [(i*SIDE,j*SIDE,SIDE) for i,j in cells]
+    if args.archive:
+        report_archive(roots)
+        return 0
+    folder = args.out.resolve() / RUN_DIR
     folder.mkdir(parents=True, exist_ok=True)
     direct, branches = records(folder, cells)
-    roots = [(i*SIDE,j*SIDE,SIDE) for i,j in cells]
     if args.report:
         total = sum(covered(p, direct, branches) for p in roots)
         print('%d/802 positive cells covered for K=3.27347 (%d records).' % (total,len(direct)))
-        print('ANGULAR PASS. Coefficient strictly exceeds 1.564.' if total == 802 else 'INCOMPLETE')
+        print('RECORDS PASS. Coefficient strictly exceeds 1.56400215.' if total == 802 else 'INCOMPLETE')
         return 0 if total == 802 else 2
     if args.cell:
         try:
