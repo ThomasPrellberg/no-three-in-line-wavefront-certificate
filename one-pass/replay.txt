@@ -1,0 +1,38 @@
+Same clock, 299 modified cells, minimum vertex time 1901028
+Inherited angular maximum 8422049967282687/2560000000000000 (transcripts used as inputs)
+Maximum base load at height 1 9599039/4800000 near axes/diagonals 2902273/1920000
+u = 28 to 30    full chord ceiling 996602/10^6    PASS
+u = 30 to 32    full chord ceiling 996554/10^6    PASS
+u = 32 to 34    full chord ceiling 996526/10^6    PASS
+u = 34 to 36    full chord ceiling 996513/10^6    PASS
+u = 36 to 38    full chord ceiling 996521/10^6    PASS
+u = 38 to 40    full chord ceiling 996546/10^6    PASS
+u = 40 to 42    full chord ceiling 996581/10^6    PASS
+u = 42 to 44    full chord ceiling 996624/10^6    PASS
+u = 44 to 46    full chord ceiling 996675/10^6    PASS
+u = 46 to 48    full chord ceiling 996732/10^6    PASS
+u = 48 to 50    full chord ceiling 996796/10^6    PASS
+u = 50 to 52    full chord ceiling 996867/10^6    PASS
+u = 52 to 54    full chord ceiling 996942/10^6    PASS
+u = 54 to 56    full chord ceiling 997023/10^6    PASS
+u = 56 to 58    full chord ceiling 997108/10^6    PASS
+u = 58 to 60    full chord ceiling 997197/10^6    PASS
+u = 60 to 62    full chord ceiling 997290/10^6    PASS
+u = 62 to 64    full chord ceiling 997387/10^6    PASS
+u = 64 to 66    full chord ceiling 997488/10^6    PASS
+u = 66 to 68    full chord ceiling 997591/10^6    PASS
+u = 68 to 70    full chord ceiling 997698/10^6    PASS
+u = 70 to 72    full chord ceiling 997807/10^6    PASS
+u = 72 to 74    full chord ceiling 997920/10^6    PASS
+u = 74 to 76    full chord ceiling 998035/10^6    PASS
+u = 76 to 78    full chord ceiling 998153/10^6    PASS
+u = 78 to 80    full chord ceiling 998273/10^6    PASS
+u = 80 to 82    full chord ceiling 998395/10^6    PASS
+u = 82 to 84    full chord ceiling 998520/10^6    PASS
+u = 84 to 86    full chord ceiling 998646/10^6    PASS
+u = 86 to 88    full chord ceiling 998775/10^6    PASS
+u = 88 to 90    full chord ceiling 998906/10^6    PASS
+u = 90 to 92    full chord ceiling 999039/10^6    PASS
+PASS 192 boxes, 768 vertex evaluations, 32 strip inequalities
+Mass 1849819204062653201/1179648000000000000 > 1.5681111688
+Gain over Wright 37789043/66060288000000

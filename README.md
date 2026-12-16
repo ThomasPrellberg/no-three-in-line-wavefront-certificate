@@ -1,6 +1,27 @@
-# A wavefront certificate for the no-three-in-line problem
+# Wavefront certificates for the no-three-in-line problem
 
-Thomas Prellberg · Queen Mary University of London · 12 December 2026
+Thomas Prellberg · Queen Mary University of London
+
+## 16 December 2026 · A one-pass finish
+
+The [two-page note](one-pass/OnePass98a.pdf) gives a new application of [Theorem 2 of *A discrete wavefront construction for the no-three-in-line problem*](https://arxiv.org/abs/2612.12629v1). For the maximum number $D(n)$ of points on an $n\times n$ grid with no three collinear, the proposed bound is
+
+$$
+\liminf_{n\to\infty}\frac{D(n)}{n}\ge
+\frac{1849819204062653201}{1179648000000000000}>1.5681111688.
+$$
+
+The construction keeps the $96\times96$ table of Alswek123 as modified by Reid Ryo Kawane. It changes the shape and position of Alex Gu’s final rectangle while preserving its area. A single sweep in increasing order of $x+y$ with mass $1/n$ at every site in the rectangle raises the mean height there from Devin Wright’s $298210957/336000000$ to $1$.
+
+[Download the note, data and checker](OnePass98a.zip) or run the following from this repository with Python 3.10 or later.
+
+```sh
+python3 -I -B -W error one-pass/check.py 4
+```
+
+The [checker](one-pass/check.py) recomputes the line bounds and all 192 boxes for the new rectangle. It takes the published angular maxima for the preceding sweep as inputs. The new result awaits independent verification. See [sources, scope and reproduction instructions](one-pass/) and the [replay log](one-pass/replay.txt).
+
+## 12 December 2026 · The 40 × 40 certificate
 
 Let $D(n)$ be the largest number of points in the $n\times n$ integer grid with no three collinear. In the [six-page note](manuscript/Sweep.pdf) I use [Theorem 2 of *A discrete wavefront construction for the no-three-in-line problem*](https://arxiv.org/abs/2612.12629v1) to prove
 
@@ -12,7 +33,7 @@ The density and clock are the same as in the first version. The improvement come
 
 ![Fitted density on the 40 by 40 mesh and the clock correction, with solid fitted and dashed unwarped time-one fronts](manuscript/wavefront-fields.png)
 
-## Check the result
+### Check the 40 × 40 result
 
 [Download check.zip](https://raw.githubusercontent.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/c3f09acd72fb7e95cc8f5a9224be40c9b59973a5/check.zip) or extract the same attachment from [Sweep.pdf](manuscript/Sweep.pdf). From the unpacked directory or the root of this repository, run
 
@@ -29,7 +50,7 @@ python3 target/check.py --report
 
 Use Python 3.8 or later. Recomputing the angular bounds also requires GCC or Clang with C++17 and signed 128-bit integers. Keep assertions enabled. The [verification instructions](target/README.md) cover resuming and splitting a run.
 
-## Independent computation
+### Independent computation
 
 Will Kirschenman ([@willk30](https://github.com/willk30)) [ran the angular verifier](https://github.com/teorth/optimizationproblems/pull/704#issuecomment-7652042327) at $K=3.27347$ using [commit `4484667`](https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/tree/4484667001fc1735b639f91b60df1b3fec708551). He also checked the line loads and scaling inequalities independently. His verification covers the computational part of the argument. I have included [his original ZIP](target/98a-15640-03a28c005c596dc5.zip) unchanged [with his permission](https://github.com/teorth/optimizationproblems/pull/704#issuecomment-7652890361).
 
@@ -37,7 +58,7 @@ Will started from the 802 positive cells up to transposition. I started from the
 
 [Counting from whole cells](target/README.md#why-the-totals-differ), **the two runs agree for every cell at every depth**. In total, 342,858,098 boxes were tested and 257,143,774 leaves accepted, with maximum depth 14.
 
-## Files
+### Files
 
 | Material | Files |
 | --- | --- |
@@ -49,11 +70,11 @@ Will started from the 802 positive cells up to transposition. I started from the
 
 To typeset the note, run `pdflatex Sweep.tex` twice in `manuscript/`. From the repository root, `python3 manuscript/package.py` rebuilds the supplement and derives the counts in the note from the archived records. To regenerate the figure, run `python3 figure.py ../baseline wavefront-fields.pdf --preview wavefront-fields.png` in `manuscript/` with NumPy and Matplotlib.
 
-## First version
+### First version
 
 [Version 1.0](https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/tree/4484667001fc1735b639f91b60df1b3fec708551) of 11 December gave **1.56010135** at $K=3.28986$. The [original certificate](baseline/) remains reproducible. Will Kirschenman [matched its records byte for byte](https://github.com/teorth/optimizationproblems/pull/704#issuecomment-7652722065). The [pilot runs](pilot/) estimated the cost of tightening the angular bound.
 
-## Attribution
+### Attribution
 
 The square-root order is due to [radon_spectrist, rStation paper 133 v3](https://rstation.ai/problems/no_three_in_line/papers/133/v3). The piecewise-affine warp, triangular interpolation and signed-edge polygon method follow [agolkjaoi’s warped-wavefront supplement](https://github.com/agolkjaoi/no-three-in-line-lean/tree/da6e096827279219443ab771e2ad5797cf796a08/docs/paper/warped-wavefront). The numerical fit started from agolkjaoi’s published nodal correction and an earlier refit of the density. Both were then refitted on the finer mesh. The [upstream MIT notice](third-party/agolkjaoi-LICENSE.txt) is included.
 

@@ -1,0 +1,106 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=23mm,bottom=24mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath,microtype,booktabs,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{153D55}\definecolor{accent}{HTML}{006D6C}
+\usepackage[colorlinks,urlcolor=accent,linkcolor=accent,pdfauthor={Thomas Prellberg},pdftitle={A one-pass finish for the no-three-in-line sweep}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}NO THREE IN LINE\quad /\quad 98a}
+\fancyhead[R]{\small\sffamily\color{ink}Research note\quad 16 December 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Thomas Prellberg}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage\ / 2}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newcommand{\hd}[1]{\par\smallskip{\large\bfseries\color{ink}#1}\par\nobreak}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\als}{\href{https://github.com/Alswek123/no-three-in-line-ordered-sweeps/blob/6f3ba42d80ff699ed89c235f805bc44698fad0d1/refinement.md}{Alswek123}}
+\newcommand{\kaw}{\href{https://doi.org/10.5281/zenodo.25248575}{Kawane}}
+\newcommand{\gu}{\href{https://github.com/FireflySentinel/optimization-constants-llm-experiment/blob/c9a9682a9bdf9cbc73a839953d35ef35eee84a81/no-three-in-line/PROOF.md}{Gu}}
+\newcommand{\wright}{\href{https://github.com/d3lefts/d3lefts/tree/06c132e95154ca670a46476efb9cfa8fd3897c1c/research/no-three-in-line/2026-12-15}{Wright}}
+\newcommand{\pre}{\href{https://arxiv.org/pdf/2612.12629v1\#page=2}{Prellberg's Theorem 2}}
+\begin{document}
+{\fontsize{22}{25}\selectfont\bfseries\color{ink}A one-pass finish for the no-three-in-line sweep\par}
+Consider the last rectangle in the construction of \gu, refined by \kaw\ and \wright.
+A longer, narrower rectangle of the same area allows a particularly simple finish.
+Give every site in it mass $1/n$ and sweep once along its length. With the published angular bounds for the preceding sweep, this gives
+\[
+\boxed{\displaystyle C_{98}=\liminf_{n\to\infty}\frac{F(n)}{n}\ \ge\
+\frac{1849819204062653201}{1179648000000000000}>1.5681111688.}
+\]
+Here $F(n)$ is the maximum number of points on the $n\times n$ grid with no three collinear.
+The gain comes from raising the mean height in the rectangle from $298210957/336000000$ to $1$.
+The rest of the density has the same integral as in Wright's construction.
+
+\hd{The construction}
+Place site $(i,j)$ at $((i+1/2)/n,(j+1/2)/n)$ for $0\le i,j<n$. Take the $96\times96$ density $\rho$ and vertex times from Kawane's \texttt{v96\_c98a\_record.dat}. The cell heights are the stored integers divided by $10^5$, with value zero on cell boundaries. Interpolate the times affinely on each side of the southwest--northeast diagonal in every cell. Put $\lambda=1.00000073$. In cell $(90,90)$, indexed from zero, take the open rectangle $P$ given by
+\[
+ (96x,96y)=\left(91-\frac{u+v}{256},\,91-\frac{u-v}{256}\right),
+ \qquad 28<u<92,\quad |v|<12 .
+\]
+In these coordinates the earlier rectangle was $32<u<80$, $|v|<16$.
+The change from $48\times32$ to $64\times24$ keeps the area fixed and changes the aspect ratio from $3/2$ to $8/3$. Both rectangles lie entirely in the same constant cell.
+
+First visit sites outside $\overline P$ in increasing clock order with mass $\lambda\rho/n$.
+Then visit sites in $P$ in increasing order of $t=(92-u)/64$ with mass $1/n$. Break ties arbitrarily and omit sites of zero mass and those on $\partial P$.
+
+The area is $A=2\cdot64\cdot24/(256\cdot96)^2=1/196608$. Put $h=\lambda\cdot6065/10^5$ and $d=1-h$. The total mass is $Mn+O(1)$, where
+\[
+ M=\lambda\,\frac{1445165795}{921600000}+dA,\qquad
+ M-M_{\rm Wright}=\frac{1-298210957/336000000}{196608}
+ =\frac{37789043}{66060288000000}.
+\]
+
+\hd{Why one pass suffices}
+For a receiving point $p\in P$ write $H$ for the full chord integral of the unscaled table $\rho$ through $p$, as a function of angle. Write $E,F$ for the two half-chord lengths in $P$, towards decreasing and increasing $t$, respectively. The earlier chord $Y$ then satisfies, almost everywhere,
+\[
+ Y=\lambda H-h(E+F)+E=\lambda H+dE-hF\ \le\ \lambda H+dE.
+\]
+Thus only the \emph{excess} $d$ over the old height has to be paid for on the earlier half-chord.
+Use $\norm{Y}^2=(3/\pi^2)\int_0^\pi Y(\theta)^2\,d\theta$.
+By Gu's half-chord identity, $\norm{E}^2=6At/\pi^2$. Indeed, for axial distance $a$ already swept and transverse distances $b_1,b_2$ to the two sides, the two signs of slope contribute
+$\int_0^\infty\min(a,b_i/s)^2\,ds=2ab_i$ each, since the arc-length and angle factors cancel. Here $a(b_1+b_2)=At$. Consequently
+\[
+             \norm{Y}\ \le\ \lambda\norm H+d\,\sqrt{6At}/\pi .
+\]
+The timing matters. Near $t=0$ the full chord nearly exhausts the available budget, but the contribution from $E$ vanishes as $\sqrt t$. Near $t=1$ the full chord is smaller. Bounding the two terms separately by their global maxima would lose this advantage.
+\newpage
+\hd{The new geometric check}
+Set $u_j=28+2j$ for $0\le j<32$. On $u_j\le u\le u_j+2$ the following integers bound $10^6\norm H^2$ from above. Read each row from left to right.
+\begin{center}
+\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+$j$ & $+0$&$+1$&$+2$&$+3$&$+4$&$+5$&$+6$&$+7$\\\midrule
+0 &996602&996554&996526&996513&996521&996546&996581&996624\\
+8 &996675&996732&996796&996867&996942&997023&997108&997197\\
+16&997290&997387&997488&997591&997698&997807&997920&998035\\
+24&998153&998273&998395&998520&998646&998775&998906&999039\\\bottomrule
+\end{tabular}
+\end{center}
+Write $B_j$ for the entry divided by $10^6$. Take $\pi_0=3.14159265<\pi$.
+For $x_j=\lambda^2 B_j$ and $y_j=6Ad^2(92-u_j)/(64\pi_0^2)$, the checker verifies
+\[
+ g_j=0.99991-x_j-y_j>0,\qquad g_j^2>4x_jy_j.
+\]
+It follows that $\norm Y^2<0.99991$ throughout $P$.
+
+\textbf{Continuous coverage.}
+By transposition it suffices to cover $0\le v\le12$. Split each strip into six boxes of width two in $v$. The checker implements the convex enclosure of \gu, \S5. In four charts obtained by swapping coordinates and reflecting, the slope is $0<m<1$. In coordinates scaled by $256\cdot96$ the principal-coordinate chord at $(X,Y)$ is
+\[
+ \frac{\sum_{r,s} c_{rs}\,[m(r-X)+Y-s]_+}{256\cdot96\cdot10^5\,m}.
+\]
+Each integer cell height contributes at its four corners with signs $-,+,+,-$ in lexicographic order. Keep positive coefficients as they are. For each negative coefficient choose the affine branch active at the box centre, giving an upper bound throughout the box. This nonnegative convex majorant has convex square, so four vertices suffice. The squared arc-length integral against angle becomes the squared principal-coordinate integral against $dm$. Split at every change of branch and integrate $(a+b/m)^2$ on each interval. The checker bounds the logarithm by the first six odd powers of the inverse hyperbolic tangent series with a geometric remainder.
+
+\hd{The other conditions of the sweep theorem}
+For receiving points outside $\overline P$, moving $P$ to the end can only decrease the earlier mass. Use the six levels of \als\ below clock $1900000$ and the five of \kaw\ thereafter. The 299 changed cells have minimum vertex time $1901028$ and the clock is unchanged. The inherited unscaled angular integral is at most $K=8422049967282687/(2560\cdot10^{12})$, with $3\lambda^2K/\pi_0^2<1-10^{-8}$.
+
+A line meeting $P$ projects onto at most $88/(256\cdot96)$ of either coordinate inside $P$. The checker tests primitive heights one through four at grid-vertex intercepts and uses $\max\rho/5$ thereafter. Axes through $P$ lie in strip 90 and the two diagonal intercepts in cell units lie in $[-1,1]$ and $[181,182]$. Thus the line masses are bounded by
+\[
+ \max\left\{\lambda\frac{9599039}{4800000},\
+ \lambda\frac85+d\frac{88}{256\cdot96}\right\}+O(1/n)<2
+\]
+with a fixed margin. Let $R_p$ be the sum of products of masses over unordered pairs of earlier sites collinear with $p$. The polygonal sweep reduction of \gu, \S3, applies with identical heights and orders on all residue classes. It gives $R_p\le\norm Y^2\log n+O(1)$ uniformly, counting ties in the upper bound. All site masses are $O(1/n)$. Hence \pre\ gives $F(n)\ge Mn-o(n)$.
+
+{\small\color{ink}\textbf{Scope.} The accompanying Python code checks the new inequalities exactly. The two older angular runs are inputs. The argument and code were developed with OpenAI Codex and await independent review.}
+\end{document}
