@@ -2,6 +2,20 @@
 
 Thomas Prellberg · Queen Mary University of London
 
+## 17 December 2026 · A further application of Theorem 2
+
+The [one-page note](rescaling/Rescaling98a.pdf) applies [Theorem 2](https://arxiv.org/pdf/2612.12629v1#page=2) to [Devin Wright’s graded final patch](https://github.com/d3lefts/d3lefts/blob/3f2d5f2d8e8a9808b32c751ff92968b620ca7514/research/optimization-constants/2026-12-16/98a-graded/NOTE.md). Multiplying all site masses by $1.00000000942659$ gives
+
+$$
+\liminf_{n\to\infty}\frac{D(n)}{n}>1.5681120125276.
+$$
+
+Here $D(n)$ is the largest size of a no-three-in-line set on the $n\times n$ grid. The order stays fixed. Line loads scale linearly and earlier-pair sums quadratically. Taking the supremum over admissible multipliers gives $1.5681120125276185\ldots$.
+
+[LaTeX source](rescaling/Rescaling98a.tex) · [Exact arithmetic](rescaling/check.py) · [Wright’s replay log](https://github.com/d3lefts/d3lefts/blob/3f2d5f2d8e8a9808b32c751ff92968b620ca7514/research/optimization-constants/2026-12-16/98a-graded/logs/replay.log)
+
+Run `python3 -I -B rescaling/check.py` from the repository root. The check takes the published geometric bounds as inputs. The result awaits independent verification.
+
 ## 16 December 2026 · A one-pass finish
 
 The [two-page note](one-pass/OnePass98a.pdf) gives a new application of [Theorem 2 of *A discrete wavefront construction for the no-three-in-line problem*](https://arxiv.org/abs/2612.12629v1). For the maximum number $D(n)$ of points on an $n\times n$ grid with no three collinear, the proposed bound is

@@ -1,0 +1,60 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=26mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,newtxtext,newtxmath,microtype,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{153D55}\definecolor{accent}{HTML}{006D6C}
+\usepackage[colorlinks,urlcolor=accent,linkcolor=accent,pdfauthor={Thomas Prellberg},pdftitle={A further application of Theorem 2}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}NO THREE IN LINE\quad /\quad 98a}
+\fancyhead[R]{\small\sffamily\color{ink}Research note\quad 17 December 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Thomas Prellberg}
+\fancyfoot[R]{\small\sffamily\color{ink}Queen Mary University of London}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\newcommand{\hd}[1]{\par\smallskip{\large\bfseries\color{ink}#1}\par\nobreak}
+\newcommand{\wrightref}[2]{\href{https://github.com/d3lefts/d3lefts/blob/3f2d5f2d8e8a9808b32c751ff92968b620ca7514/research/optimization-constants/2026-12-16/98a-graded/#1}{#2}}
+\newcommand{\thm}{\href{https://arxiv.org/pdf/2612.12629v1\#page=2}{Theorem 2}}
+\begin{document}
+{\fontsize{22}{26}\selectfont\bfseries\color{ink}A further application of Theorem 2\par}
+Devin Wright's \wrightref{NOTE.md}{graded final patch} leaves a little room to increase every site mass by the same factor. For the maximum number $F(n)$ of points on an $n\times n$ integer grid with no three collinear, this gives
+\[
+ \boxed{\displaystyle C_{98}=\liminf_{n\to\infty}\frac{F(n)}n
+ \ \ge\ \frac{M\pi}{\lambda\sqrt{3K}}
+ =1.5681120125276185\ldots}
+\]
+The table, the order of the sweep and all $145$ subcells of Wright's patch stay as they are.
+
+\hd{The inputs}
+Wright uses scale $\lambda=1.00000073$ for the base table. Including the excesses on the patch, his total mass is $Mn+O(1)$ and each line has mass at most $A+O(1/n)$, where
+\[
+ M=\frac{115613761369791803}{73728000000000000},
+ \qquad A=\lambda\,\frac{9599039}{4800000}.
+\]
+Write $R_v$ for the sum of products of masses over unordered pairs of earlier sites collinear with $v$.
+Outside the patch, the largest of the eleven \wrightref{checkA.py\#L17-L21}{angular bounds of Alswek123 and Kawane} gives
+\[
+ R_v\le B\log n+O(1),\qquad B=\frac{3\lambda^2 K}{\pi^2},
+ \qquad K=\frac{8422049967282687}{2560\cdot10^{12}}.
+\]
+On the patch, \wrightref{logs/replay.log\#L166}{checker A} and \wrightref{logs/replay.log\#L315}{checker B} both report a maximum coefficient of $0.9999984267$ to ten decimal places over $2396$ boxes. Rounding upwards to $0.999999$ suffices, since
+\[
+ \max\{A^2/4,\,0.999999\}< B = 0.9999999811468041\ldots <1.
+\]
+Thus the same bound on $R_v$ holds uniformly throughout the sweep.
+
+\hd{The rescaling}
+Fix $1<s<B^{-1/2}$ and multiply \emph{all} site masses by $s$, including the excesses on the patch. Line masses scale by $s$ and $R_v$ by $s^2$. Since $sA<2$ and $s^2B<1$, both inequalities in \thm\ hold with a fixed positive margin for all sufficiently large $n$. The site masses remain $O(1/n)$. Hence
+\[
+ F(n)\ge sMn-o(n).
+\]
+Taking the lower limit after division by $n$, then the supremum over $s$, gives the stated bound.
+
+For a direct rational check, take $s=1.00000000942659$. Then
+\[
+ 3s^2\lambda^2K < (3.141592653589793)^2 < \pi^2,
+ \qquad sM>1.5681120125276.
+\]
+\medskip
+{\small\textbf{Sources and scope.} T.~Prellberg, \href{https://arxiv.org/abs/2612.12629v1}{\emph{A discrete wavefront construction for the no-three-in-line problem}}, Theorem~2.
+D.~Wright, \wrightref{NOTE.md}{\emph{A graded final patch for the 98a sweep}}, 16 December 2026, commit \texttt{3f2d5f2}. The calculation takes Wright's \wrightref{logs/replay.log}{published checks} as inputs. OpenAI Codex assisted with the argument, arithmetic and text.}
+\end{document}
