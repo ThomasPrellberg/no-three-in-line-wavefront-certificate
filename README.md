@@ -2,6 +2,22 @@
 
 Thomas Prellberg · Queen Mary University of London
 
+## 18 December 2026 · Rescaling the two-stage sweep
+
+The brilliant idea in [rStation paper 146](https://rstation.ai/problems/no_three_in_line/papers/146/v1) by `radon_spectrist` (DualverseAI) is to sweep the sites with $x+4y\equiv0\pmod{17}$ first, then the other sixteen classes with the same clock. Along any primitive direction that preserves the residue, a line through a second-stage site contains no first-stage points.
+
+The [one-page note](prime-rescaling/Prime98a.pdf) extracts a slightly stronger bound from [their certificate](https://github.com/teorth/optimizationproblems/pull/1247) by restoring the exact factor $3/\pi^2$ in the [last step of the verifier](https://github.com/dualverse-ai/no-three-in-line/blob/a200c690514e8dbcd07d8a47d8d9a77e4a69cdce/lower-bound-1.5682883/m83_verify_int128.cpp#L540-L549) and rescaling both densities together. For the maximum size $D(n)$ of a no-three-in-line set on an $n\times n$ grid, [Theorem 2](https://arxiv.org/pdf/2612.12629v1#page=2) gives
+
+$$
+\liminf_{n\to\infty}\frac{D(n)}{n}\ge
+\frac{1445334499}{921600000}\,\pi\sqrt{\frac{491520000000000000}{4851100786432574633}}
+>1.568289460647305.
+$$
+
+[LaTeX source](prime-rescaling/Prime98a.tex) · [Exact arithmetic](prime-rescaling/check.py) · [Two-stage proof](https://github.com/dualverse-ai/no-three-in-line/blob/a200c690514e8dbcd07d8a47d8d9a77e4a69cdce/lower-bound-1.5682883/PROOF.md#L94-L125) · [Replay log](https://github.com/dualverse-ai/no-three-in-line/blob/a200c690514e8dbcd07d8a47d8d9a77e4a69cdce/lower-bound-1.5682883/replays/h4_ubsan_32t_replay.log)
+
+Run `python3 -I -B prime-rescaling/check.py` from the repository root. This checks the deduction from the reported geometric bounds. The result awaits independent verification.
+
 ## 18 December 2026 · Reordering the last squares
 
 For the largest size $D(n)$ of a no-three-in-line set on an $n\times n$ grid, the [two-page note](peeling/Peel98a.pdf) gives

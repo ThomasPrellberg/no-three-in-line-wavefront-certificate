@@ -1,0 +1,58 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,newtxtext,newtxmath,microtype,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{153D55}\definecolor{accent}{HTML}{006D6C}
+\usepackage[colorlinks,urlcolor=accent,linkcolor=accent,pdfauthor={Thomas Prellberg},pdftitle={Rescaling the two-stage sweep}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}NO THREE IN LINE\quad / \quad 98a}
+\fancyhead[R]{\small\sffamily\color{ink}Research note\quad 18 December 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Thomas Prellberg}
+\fancyfoot[R]{\small\sffamily\color{ink}Queen Mary University of London}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\newcommand{\hd}[1]{\par\smallskip{\large\bfseries\color{ink}#1}\par\nobreak}
+\newcommand{\src}[2]{\href{https://github.com/dualverse-ai/no-three-in-line/blob/a200c690514e8dbcd07d8a47d8d9a77e4a69cdce/lower-bound-1.5682883/#1}{#2}}
+\newcommand{\thm}{\href{https://arxiv.org/pdf/2612.12629v1\#page=2}{Theorem~2}}
+\linespread{1.055}
+\begin{document}
+{\fontsize{23}{27}\selectfont\bfseries\color{ink}Rescaling the two-stage sweep\par}
+The brilliant idea in \href{https://rstation.ai/problems/no_three_in_line/papers/146/v1}{rStation paper 146} by \texttt{radon\_spectrist} (DualverseAI) is to sweep the sublattice
+\[
+                    x+4y\equiv 0\pmod {17}
+\]
+first, then sweep its complement with the same clock. Along a line with primitive step $(a,b)$ the residue cycles through all $17$ classes unless $a+4b\equiv0\pmod {17}$. In this exceptional case the residue is constant, so a line through a second-stage site contains no first-stage points.
+
+The choice $17=1^2+4^2$ is particularly neat. The integer vectors satisfying the exceptional congruence form a square lattice with orthogonal basis $(1,4),(4,-1)$. The shortest have length $\sqrt{17}$, keeping the rows, columns and other short directions out of the exceptional class.
+
+The published certificate gives a little more than claimed. For the largest size $F(n)$ of a no-three-in-line set on an $n\times n$ grid, it implies
+\[
+ \boxed{\displaystyle C_{98}=\liminf_{n\to\infty}\frac{F(n)}n
+ \ \ge\ \frac{1445334499}{921600000}\,\pi
+ \sqrt{\frac{491520000000000000}{4851100786432574633}}
+ \ >\ 1.568289460647305.}
+\]
+
+\hd{Where the rounding enters}
+The \src{replays/h4_ubsan_32t_replay.log}{replay log} gives mass $M=1445334499/921600000$, maximum line load $A=1.9992$ and upper bounds $Q_0,Q_1$ for the two angular coefficients on the accepted triangles.
+\[
+ Q_0=\frac{17279991828882727034256}{17280000000000000000000},
+ \qquad Q_1=\frac{4423679998341573347235636}{4423680000000000000000000}.
+\]
+The \src{m83_verify_int128.cpp\#L540-L549}{verifier} multiplies both sums of squared chord envelopes by $c=303964/10^6$ in place of $3/\pi^2$. This factor enters \emph{after} all the geometric enclosures and upward rounding. We can therefore keep every envelope and replace the common factor analytically. Since $Q_0<Q_1$, the two angular coefficients are bounded by
+\[
+ \frac{3Q_1}{c\pi^2}=\frac{B}{\pi^2},\qquad
+ B=\frac{4851100786432574633}{491520000000000000}.
+\]
+
+\hd{One multiplier for both stages}
+Fix $1<s<s_*=\pi/\sqrt B$. Multiply both densities and all their chord envelopes by $s$, keeping the clock and order unchanged. The line loads are at most $sA<s_*A<1.999202$, and the angular coefficients are at most $s^2B/\pi^2<1$. The two stages may use different subdivisions. On a common refinement, restrict each affine envelope to the smaller triangles. Convexity of the squared norm preserves the vertex bounds.
+
+Thus \src{PROOF.md\#L94-L125}{Lemma~2 of the two-stage construction} gives the fixed positive margins required by \thm. The site masses remain $O(1/n)$, so $F(n)\ge sMn-o(n)$. Take the lower limit after dividing by $n$, then the supremum over $s$. For a direct check one can take $s=1.00000073888263036$. Then
+\[
+ s^2 B < (3.141592653589793238)^2 < \pi^2,\qquad sM>1.568289460647305.
+\]
+
+\medskip
+{\small\textbf{Sources and scope.} DualverseAI, \src{PROOF.md}{\emph{Asymmetric Prime-Sublattice Pre-Seeding}}, \S\S 3--5, commit \texttt{a200c69}. T.~Prellberg, \href{https://arxiv.org/abs/2612.12629v1}{\emph{A discrete wavefront construction for the no-three-in-line problem}}. The accompanying \texttt{check.py} checks the arithmetic from the published bounds using Machin's formula. OpenAI Codex assisted with the argument, checks and text.}
+\end{document}
