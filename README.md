@@ -2,6 +2,21 @@
 
 Thomas Prellberg · Queen Mary University of London
 
+## 18 December 2026 · Reordering the last squares
+
+For the largest size $D(n)$ of a no-three-in-line set on an $n\times n$ grid, the [two-page note](peeling/Peel98a.pdf) gives
+
+$$
+\liminf_{n\to\infty}\frac{D(n)}n\ge
+\frac{1644291124656293875561080348223251}{1048576000000000000000000000000000}>1.568118214279455.
+$$
+
+How much does the order matter? Starting with [Ahraz Arifuddin’s refinement](https://github.com/teorth/optimizationproblems/pull/1137), first allow some squares to give up density, then choose the group order and sweep directions backwards, and finally delete 32 nearly empty groups and refit the remaining 75. [Each construction exceeds the preceding family’s upper bound](peeling/#reordering-the-last-squares) for the continuous angular test. With the order free, the deleted groups can be restored at small positive heights. The note explains why.
+
+The lower bound uses [Theorem 2](https://arxiv.org/pdf/2612.12629v1#page=2) and the eleven published exterior bounds of Alswek123 and Reid Ryo Kawane. The new result awaits independent verification.
+
+[Code and certificates](peeling/) · [Replay log](peeling/logs/trim.log) · [Four upper bounds](peeling/#upper-bounds) · [ZIP](Peel98a.zip)
+
 ## 18 December 2026 · Sweeping the last squares
 
 The [two-page note](directional/Sweep98a.pdf) gives another application of [Theorem 2](https://arxiv.org/pdf/2612.12629v1#page=2). For the maximum number $D(n)$ of points on an $n\times n$ grid with no three collinear, it gives
@@ -13,7 +28,7 @@ $$
 
 Keep [Nakul Tiruviluamala’s 194 squares in their original 107 groups](https://github.com/theslyprofessor/no-three-in-line-c98a/tree/48557d072e1b41fdf676e5b7a3856cfcd0dcb4df). Give each group a sweep direction and refit the heights. The part of a square still to come contributes nothing to the earlier-pair sum. For comparison, a [dual certificate](directional/dual.py) shows that charging the whole current group at once limits the mass to less than $1.568115524$ for any nonnegative excess heights with the same exterior, scales and group order.
 
-The [exact checker](directional/checkstripe.py) tested 2,091 boxes. It uses the published exterior angular bounds of Alswek123 and Reid Ryo Kawane. The new calculation awaits independent verification.
+The [exact checker](directional/checkstripe.py) tested 2,091 boxes. It uses the published exterior angular bounds of Alswek123 and Reid Ryo Kawane. [Will Kirschenman](https://github.com/teorth/optimizationproblems/pull/1116#issuecomment-7828756526) independently checked all 194 squares, the exact mass and the 92-point dual, using saved exterior replays and checking their scaling.
 
 [Verification instructions and sources](directional/) · [Replay log](directional/logs/checkstripe.log) · [Download the note and code](Sweep98a.zip)
 

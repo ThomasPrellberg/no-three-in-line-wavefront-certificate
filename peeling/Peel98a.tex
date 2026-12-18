@@ -1,0 +1,98 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm,top=21mm,bottom=20mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,newtxtext,newtxmath,microtype,booktabs,xcolor,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{153D55}\definecolor{accent}{HTML}{006D6C}
+\definecolor{mist}{HTML}{D6EDE9}\definecolor{gold}{HTML}{CB602D}
+\usepackage[colorlinks,urlcolor=accent,pdfauthor={Thomas Prellberg},pdftitle={Reordering the last squares}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}NO THREE IN LINE\quad /\quad 98a}
+\fancyhead[R]{\small\sffamily\color{ink}Research note\quad 18 December 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Thomas Prellberg\quad / \quad Queen Mary University of London}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage\ / 2}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\newcommand{\hd}[1]{\par\smallskip{\large\bfseries\color{ink}#1}\par\nobreak}
+\newcommand{\als}{\href{https://github.com/Alswek123/no-three-in-line-ordered-sweeps/blob/6f3ba42d80ff699ed89c235f805bc44698fad0d1/refinement.md}{Alswek123}}
+\newcommand{\kaw}{\href{https://doi.org/10.5281/zenodo.25248575}{Kawane}}
+\newcommand{\gu}{\href{https://github.com/FireflySentinel/optimization-constants-llm-experiment/blob/c9a9682a9bdf9cbc73a839953d35ef35eee84a81/no-three-in-line/PROOF.md}{Gu}}
+\newcommand{\tir}{\href{https://github.com/theslyprofessor/no-three-in-line-c98a/tree/48557d072e1b41fdf676e5b7a3856cfcd0dcb4df}{Tiruviluamala}}
+\newcommand{\wri}{\href{https://github.com/teorth/optimizationproblems/pull/1119}{Wright}}
+\newcommand{\pre}{\href{https://arxiv.org/pdf/2612.12629v1\#page=2}{Prellberg's Theorem~2}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\begin{document}
+\newcommand{\old}{\href{https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/tree/f5f2d29f87bae765af7a29034f4604774667ece4/directional}{earlier directional sweep}}
+\newcommand{\ari}{\href{https://github.com/Foundation-0/math0/tree/46ddfa8134799151ed3e362c7733efcd3458a4e8/teorth_c98a}{Arifuddin}}
+{\fontsize{23}{26}\selectfont\bfseries\color{ink}Reordering the last squares\par}
+Let $F(n)$ be the maximum number of points on an $n\times n$ grid with no three in a line. Changing the heights, the order and finally the support of the \old\ gives
+\[
+ \boxed{\displaystyle C_{98}=\liminf_{n\to\infty}\frac{F(n)}n
+ \ \ge\ \frac{1644291124656293875561080348223251}{1048576000000000000000000000000000}
+ >1.568118214279455.}
+\]
+\hd{Three strict comparisons}
+Keep \tir's exterior and scales. The last $194$ squares form $107$ groups, each a single square or a transposed pair with a common height. A schedule fixes the order and sweep directions. A and B use the schedule retained by \wri\ and \ari. In C, $103$ groups move and $38$ change direction. D retains C's schedule on the surviving groups.
+
+\begingroup
+\centering\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cllrrr@{}}
+\toprule
+ & \textbf{Schedule} & \textbf{Change from base} & \textbf{Groups} & \textbf{Mass achieved} & \textbf{Strict upper bound}\\
+\midrule
+\textbf{A} & Original & Increase only & 107 & $1.568116076893666$ & $1.568116320148652$\\
+\textbf{B} & Original & Raise or lower & 107 & $1.568116436473392$ & $1.568116827410665$\\
+\textbf{C} & Reordered & Raise or lower & 107 & $1.568117840881754$ & $1.568118207490791$\\
+\textbf{D} & C restricted & Raise or lower & 75 & $\mathbf{1.568118214279455}$ & $1.568118226932918$\\
+\bottomrule
+\end{tabular*}\par
+\endgroup
+The masses, rounded down, are lower bounds for $C_{98}$. Row A is due to \ari. Upper bounds assume the stated schedule, positive heights on exactly the indicated groups and the angular test on page~2. \textbf{Each new construction exceeds the preceding row's upper bound.}
+
+\par\begingroup\centering
+\hspace*{2mm}\input{maps.tex}\hspace*{2mm}\par
+{\small Light squares come first, dark squares last. Arrows show the sweep direction. \textcolor{gold}{Crosses mark deletions.}}
+\par\endgroup
+\hd{Choosing the last group first}
+Fix the heights. Try each remaining group last in each of its four directions. Choose the combination minimising the worst angular cost $R_p$ in that group, remove it and repeat. This minimises the maximum cost over all schedules. The last group and direction of an optimal schedule were among the choices. Moving our choice to the end can only decrease earlier chord integrals for the other groups. Induct on the remaining groups.
+
+This extends \href{https://rstation.ai/r/no_three_in_line/posts/158}{radon\_spectrist's backward peeling} to a choice of directions. For the search we alternate peeling on sampled tangent inequalities with linear programming for the heights. This joint optimisation is heuristic.
+
+\hd{When does deletion help?}
+At any positive height a group must pass the angular test. At zero the test disappears. Removing the $32$ groups in C with heights below $10^{-5}$ empties $57$ of the $194$ squares at a cost below $1.83\times10^{-12}$ in mass. Refitting the $75$ survivors gives D, more than $6.78\times10^{-9}$ above C's ceiling and within $1.27\times10^{-8}$ of the upper bound for these particular $137$ squares.
+
+\textbf{With free order and continuously variable heights, deletion cannot raise the supremum.} In any strictly feasible sweep of the survivors, restore the omitted groups just after the exterior, in C's order and directions, at a common height $\varepsilon>0$ below their old heights. Each restored receiver sees pointwise at most its earlier density in C. Each survivor gains at most $\sqrt2\,\varepsilon$ per chord, so $\sqrt{R_p}$ rises by at most $\sqrt{6/\pi}\,\varepsilon$ by the triangle inequality. A line contains at most $n$ grid sites, so its load rises by at most $\varepsilon$. For small $\varepsilon$ the uniform margins absorb both increases and the mass grows.
+
+\newpage
+{\fontsize{21}{24}\selectfont\bfseries\color{ink}Certifying the four rows\par}
+\hd{The construction}
+Use \kaw's $96\times96$ density table $\rho$ and clock, interpolating the clock affinely on the triangles cut by each cell's rising diagonal. Set $\lambda=1.00000073$ and $s=1.00000000942659$. The exterior excludes all $194$ squares, including the empty ones in D. Sweep it first in clock order at height $s\lambda\rho$.
+
+The files \texttt{signed8.json}, \texttt{win.json} and \texttt{trim.json} specify B, C and D. Each row $(i,j,a,b,e_k)$ gives a square of side $1/3072$ with lower left corner $(32i+a,32j+b)/3072$. Include its transpose if distinct. Write $w_k$ for the number of squares in the group and $b_k=\lambda\rho_{ij}$ for the base height before scaling. Set
+\[
+ h_k=\begin{cases}
+ 0 & \text{if $k$ is listed in \texttt{zero} in D},\\
+ b_k+10^{-5}e_k & \text{otherwise}.
+ \end{cases}
+ \qquad
+ M=s\left(\lambda\frac{1445165795}{921600000}
+       +\frac{1}{3072^2}\sum_{k=0}^{106}w_k(h_k-b_k)\right).
+\]
+Here $M$ is the limiting mass. The \texttt{zero} list overrides the stored $e_k$. Each deleted group contributes $-w_k b_k$ to the sum. Visit the positive groups in file order at height $s h_k$. Clock codes $0,1,2,3$ mean increasing $-x,x,-y,y$, respectively. Sweep a distinct transpose simultaneously with $x,y$ exchanged. Break ties lexicographically. Omit cell and square boundaries. Each retained grid site at $((i'+1/2)/n,(j'+1/2)/n)$ has mass equal to its height divided by $n$.
+
+\hd{The angular and line tests}
+For a receiver $p$ let $H_p(\theta)$ be the arclength integral of earlier heights through $p$ at angle $\theta$, including ties for an upper bound. We require $R_p=3\int_0^\pi H_p(\theta)^2\,d\theta/\pi^2<1$ uniformly. In an increasing $x$ sweep of $[l,r]\times[d,u]$ the earlier part is $[l,p_x]\times[d,u]$ and its transpose if present. The moving edge is affine in $p$, so \gu's convex enclosure (\S5) extends to this exact prefix.
+
+In each of four slope charts $0<m<1$, the angular Jacobian cancels the squared arclength factor. Each corner contributes $c\,[X(p)-p_x+(p_y-Y(p))/m]_+$ to the resulting chord, with $X,Y$ affine in the receiver. Keep the positive part when $c>0$. For $c<0$, take the affine branch active at the centre of the receiving box and evaluate it at $p$. This gives a convex majorant of a nonnegative chord. Its square is convex, so the integral is bounded by its maximum at the four vertices. Between rational breakpoints the majorant is $a+b/m$, and rational bounds on logarithms suffice.
+
+The checks for B, C and D cover $2\,051$, $4\,967$ and $18\,379$ boxes, respectively, giving $R_p<0.999999998$ in the patch. Exterior points only lose earlier mass. The eleven published maxima of \als\ and \kaw\ give $R_p<0.999999999999984$ there after scaling. Using the largest positive excess in \tir's line check gives loads below $1.999802+O(1/n)$. By \gu's polygonal reduction (\S3) the earlier-pair sum is at most $R_p\log n+O(1)$ uniformly. The strict margins give $C_{98}\ge M$ by \pre.
+
+\hd{Four upper certificates}
+Let $S$ be the active groups. Use variables $u_j=h_j-b_j$ in A and $u_j=h_j$ in B--D, for $j\in S$. At fixed $p$ the chord is affine in $u$, so $R_p$ is convex. At a reference vector $v$ put $a_p=\nabla R_p(v)$ and $c_p=1-R_p(v)+a_p\cdot v$. Every feasible $u$ satisfies $a_p\cdot u\le c_p$. For positive weights $z_p$, nonnegativity of $u$ gives
+\[
+ \sum_{j\in S} w_j u_j\le\frac{\sum_p z_p c_p}{\min_{j\in S}\bigl(\sum_p z_pa_{pj}/w_j\bigr)}.
+\]
+The certificates for A--D use $84$, $84$, $74$ and $69$ weighted receivers, respectively, and verify that each denominator is positive. Boundary tests follow by dominated convergence from inside an active square. In D only the $75$ survivors enter the minimum. Subtracting the base mass of all $107$ groups in B--D gives the stated bounds via $M$. These apply to the four fixed families, regardless of the subdivision used in verification. They give no general upper bound for Theorem~2.
+
+{\small\itshape OpenAI Codex assisted with the argument, search, code and note. The exterior maxima are inherited.}
+\end{document}
