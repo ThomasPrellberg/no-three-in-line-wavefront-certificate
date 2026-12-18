@@ -1,0 +1,109 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=23mm,bottom=23mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,newtxtext,newtxmath,microtype,booktabs,xcolor,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{153D55}\definecolor{accent}{HTML}{006D6C}
+\definecolor{mist}{HTML}{D6EDE9}\definecolor{gold}{HTML}{CB602D}
+\usepackage[colorlinks,urlcolor=accent,pdfauthor={Thomas Prellberg},pdftitle={Sweeping the last squares in the no-three-in-line problem}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}NO THREE IN LINE\quad /\quad 98a}
+\fancyhead[R]{\small\sffamily\color{ink}Research note\quad 18 December 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Thomas Prellberg\quad / \quad Queen Mary University of London}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage\ / 2}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newcommand{\hd}[1]{\par\smallskip{\large\bfseries\color{ink}#1}\par\nobreak}
+\newcommand{\als}{\href{https://github.com/Alswek123/no-three-in-line-ordered-sweeps/blob/6f3ba42d80ff699ed89c235f805bc44698fad0d1/refinement.md}{Alswek123}}
+\newcommand{\kaw}{\href{https://doi.org/10.5281/zenodo.25248575}{Kawane}}
+\newcommand{\gu}{\href{https://github.com/FireflySentinel/optimization-constants-llm-experiment/blob/c9a9682a9bdf9cbc73a839953d35ef35eee84a81/no-three-in-line/PROOF.md}{Gu}}
+\newcommand{\tir}{\href{https://github.com/theslyprofessor/no-three-in-line-c98a/tree/48557d072e1b41fdf676e5b7a3856cfcd0dcb4df}{Tiruviluamala}}
+\newcommand{\wri}{\href{https://github.com/teorth/optimizationproblems/pull/1037}{Wright}}
+\newcommand{\pre}{\href{https://arxiv.org/pdf/2612.12629v1\#page=2}{Prellberg's Theorem~2}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\begin{document}
+{\fontsize{23}{26}\selectfont\bfseries\color{ink}Sweeping the last squares\par}
+Let $F(n)$ be the maximum number of points in an $n\times n$ grid with no three collinear.
+Keep the same $194$ squares in the same $107$ ordered groups as \tir. Sweep each square in a chosen coordinate direction. With new heights, this gives
+\[
+ \boxed{\displaystyle C_{98}=\liminf_{n\to\infty}\frac{F(n)}n\ \ge\
+ \frac{1284600327457781631104340656853}{819200000000000000000000000000}
+ >1.5681156341037.}
+\]
+No choice of nonnegative excess heights on these groups can certify this value if the angular test charges the entire current group at once (page~2).
+
+\hd{One clock per group}
+Use the $96\times96$ table $\rho$ and clock of \kaw, with the clock interpolated affinely on the two triangles cut by the rising diagonal of each cell. Put $\lambda=1.00000073$, $s=1.00000000942659$.
+The terminal squares have side $1/3072$. Give the site at $((i+1/2)/n,(j+1/2)/n)$ mass equal to its height divided by $n$. Omit boundaries of cells and terminal squares.
+
+Visit the exterior first in clock order at height $s\lambda\rho$. Then visit the groups in order, at height $s(\lambda\rho+10^{-5}e_k)$ in group $k$. The file \texttt{stripe.json} gives $e_k$ and a clock $t_k$ chosen from $-x,x,-y,y$ in that order. Visit the representative square by increasing $t_k(x,y)$ and its distinct transpose, if present, \emph{simultaneously} by increasing $t_k(y,x)$. Break ties lexicographically. Each diagonal square has only one clock. A row $(i,j,a,b,e)$ specifies the square with lower left corner $(32i+a,32j+b)/3072$ and excess $10^{-5}e$.
+
+\begin{center}
+\begin{minipage}{.39\linewidth}
+\centering
+\begin{tikzpicture}[x=2.13cm,y=2.13cm,>=Stealth,font=\footnotesize]
+\fill[mist] (0,.43) rectangle (1,1);
+\fill[mist] (1.73,0) rectangle (2.30,1);
+\draw[ink] (0,0) rectangle (1,1) (1.3,0) rectangle (2.3,1);
+\draw[accent,dashed] (0,.43)--(1,.43) (1.73,0)--(1.73,1);
+\filldraw[fill=gold!22,draw=gold,line width=.8pt] (.58,.43) rectangle (.78,.63);
+\filldraw[fill=gold!22,draw=gold,line width=.8pt] (1.73,.58) rectangle (1.93,.78);
+\draw[ink,->,line width=1.1pt] (.25,.9)--(.25,.5) (2.22,.25)--(1.80,.25);
+\node[ink] at (.5,.20) {later};
+\node[ink] at (1.515,.5) {later};
+\node[gold] at (.68,.53) {\scriptsize $B$};
+\node[ink,below] at (.5,-.04) {$t=-y$};
+\node[ink,below] at (1.8,-.04) {$t=-x$};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.59\linewidth}
+\textbf{The saving.} For a box $B$ in the first square, put $b=\max_B t_k$. Every point with $t_k>b$ is still in the future throughout $B$. In the two squares shown, only the shaded portions need be charged. Remove \emph{both} base and excess from the white strips. Earlier groups count in full. Later groups contribute zero.
+\end{minipage}
+\end{center}
+\hd{Verification}
+Let $H_p(\theta)$ be the arclength integral of the earlier density on the line through $p$ at angle $\theta$, counting ties for an upper bound. The shaded region gives a fixed nonnegative step density for each box. \gu's convex enclosure (\S5) therefore applies at its four vertices. Transposition covers the other square of a pair. The checker uses all four vertices even on diagonal squares, where the clock can break symmetry. Across $2{,}091$ boxes it gives
+\[
+ R_p=\frac{3}{\pi^2}\int_0^\pi H_p(\theta)^2\,d\theta < 0.999999716.
+\]
+Exterior points can only lose earlier mass. The eleven published bounds of \als\ and \kaw\ give $R_p\le 3(s\lambda)^2 K/\pi^2<1$ with $K=8422049967282687/(2560\cdot10^{12})$. The line check gives a maximum load below $1.999802+O(1/n)$. By \gu's polygonal reduction (\S3), earlier-pair sums are at most $R_p\log n+O(1)$ uniformly. The strict margins and bounded heights allow \pre. With multiplicities $w_k=1$ or $2$, the resulting mass is
+\[
+ s\left(\lambda\frac{1445165795}{921600000}+
+ \frac{\sum_k w_k e_k}{10^5\cdot3072^2}\right),
+ \qquad \sum_k w_k e_k=8708911.
+\]
+\newpage
+{\fontsize{21}{24}\selectfont\bfseries\color{ink}How much is the order worth?\par}
+Consider group $20$, counting from zero. Its representative square has north-east corner $p=(2916,2917)/3072$. The sweep starts at the top. As the receiving point approaches $p$ from within, both squares in this group have vanishing swept area and their chords tend to zero for almost every direction. With the new heights, \texttt{example.py} gives the bounds
+\[
+\begin{array}{ll}
+ \text{Through the preceding group} &0.9997036469638<R_p<0.9997036469639,\\
+ \text{Charging all of group 20 as well} &1.0005554112762<R_p<1.0005554112763.
+\end{array}
+\]
+Reversing only this pair's sweep realises the second limit. It would violate the angular test on a neighbourhood inside the square. Could one instead adjust the heights and dispense with the local clocks?
+
+\hd{A dual certificate for the whole-group test}
+Fix the same exterior, scales, squares and sequence of groups. Allow any real nonnegative excess $x_j$ per group, shared by its two squares when paired, before multiplication by $s$. Require the angular test at every interior receiver with the \emph{entire} receiving group charged. We show that every such mass satisfies
+\[
+                 M_{\rm whole}<1.568115524.
+\]
+For $p$ in group $k$, write $H_p(x)$ for this whole-group chord including the scale $s$. It is affine in $x$, so $R_p(x)=3\norm{H_p(x)}_2^2/\pi^2$ is convex. It extends to a boundary point from the given square by dominated convergence, since only edge-parallel directions can cause a discontinuity in the chord integral. With $y$ the excess vector in \texttt{lp32.json}, a necessary inequality is
+\[
+ \sum_j a_{pj}x_j\le b_p,\qquad
+ a_{pj}=\partial_jR_p(y),\quad b_p=1-R_p(y)+\sum_j a_{pj}y_j.
+\]
+This is just the tangent inequality for a square. The file \texttt{dual8.json} supplies 92 test points and positive integer weights $z_p$. Summing the inequalities and dividing by the smallest weighted column sum per square gives
+\[
+ \sum_j w_jx_j \le
+ \frac{\sum_p z_pb_p}{\min_j\bigl(\sum_p z_pa_{pj}/w_j\bigr)}
+ <86.0496713 .
+\]
+Here $x_j$ is in height units. The directional sweep achieves $87.08911$. The checker \texttt{dual.py} bounds each numerator term from above and each column sum from below using integer arithmetic. In the four slope charts the angular Jacobian cancels the squared arclength factor. Chords are piecewise $a+b/m$ in the slope $m$, so all products integrate using rational operations and logarithms of rationals. The latter are enclosed by the series for $2\operatorname{arctanh}((r-1)/(r+1))$ after reducing $r$ to $[1,2]$.
+
+\hd{Scope and reproduction}
+The comparison separates two sufficient tests on this support. It gives no ceiling on Theorem~2 itself. In particular, \wri's finer partition is outside the whole-group comparison. The directional bound exceeds his exact mass by $2.07601098\ldots\times 10^{-6}$.
+
+A second bound allows arbitrary rearrangement of the terminal density, keeping the same exterior first. Near the end of a sweep almost all the terminal mass has arrived. Taking a tangent to the squared chord at the exterior chord through the centre of each square gives $M<1.56824512$ under the continuous angular test. The proof and hypotheses are in \texttt{upper/README.md}.
+
+The heights were found by linearising violated angular constraints and maximising mass repeatedly. The numerical search is dispensable. Run \texttt{inputs.py}, \texttt{checkstripe.py}, \texttt{dual.py} and \texttt{example.py} with Python~3.10 or later. The exterior maxima are inherited inputs. The new checks and note were prepared with OpenAI Codex and await independent review.
+\end{document}

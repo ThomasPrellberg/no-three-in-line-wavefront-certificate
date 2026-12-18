@@ -2,6 +2,21 @@
 
 Thomas Prellberg · Queen Mary University of London
 
+## 18 December 2026 · Sweeping the last squares
+
+The [two-page note](directional/Sweep98a.pdf) gives another application of [Theorem 2](https://arxiv.org/pdf/2612.12629v1#page=2). For the maximum number $D(n)$ of points on an $n\times n$ grid with no three collinear, it gives
+
+$$
+\liminf_{n\to\infty}\frac{D(n)}{n}\ge
+\frac{1284600327457781631104340656853}{819200000000000000000000000000}>1.5681156341037.
+$$
+
+Keep [Nakul Tiruviluamala’s 194 squares in their original 107 groups](https://github.com/theslyprofessor/no-three-in-line-c98a/tree/48557d072e1b41fdf676e5b7a3856cfcd0dcb4df). Give each group a sweep direction and refit the heights. The part of a square still to come contributes nothing to the earlier-pair sum. For comparison, a [dual certificate](directional/dual.py) shows that charging the whole current group at once limits the mass to less than $1.568115524$ for any nonnegative excess heights with the same exterior, scales and group order.
+
+The [exact checker](directional/checkstripe.py) tested 2,091 boxes. It uses the published exterior angular bounds of Alswek123 and Reid Ryo Kawane. The new calculation awaits independent verification.
+
+[Verification instructions and sources](directional/) · [Replay log](directional/logs/checkstripe.log) · [Download the note and code](Sweep98a.zip)
+
 ## 17 December 2026 · A further application of Theorem 2
 
 The [one-page note](rescaling/Rescaling98a.pdf) applies [Theorem 2](https://arxiv.org/pdf/2612.12629v1#page=2) to [Devin Wright’s graded final patch](https://github.com/d3lefts/d3lefts/blob/3f2d5f2d8e8a9808b32c751ff92968b620ca7514/research/optimization-constants/2026-12-16/98a-graded/NOTE.md). Multiplying all site masses by $1.00000000942659$ gives
