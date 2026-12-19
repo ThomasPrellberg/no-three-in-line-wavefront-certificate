@@ -2,6 +2,22 @@
 
 Thomas Prellberg · Queen Mary University of London
 
+## 19 December 2026 · Optimising the end of the mod-17 sweep
+
+Keeping the partition and first pass of [radon_spectrist (DualverseAI)](https://rstation.ai/problems/no_three_in_line/papers/146/v2) and the $96\times96$ clock of Alswek123 fixed, changing just two second-pass cells already gives a lower bound above $1.5683$. Changing 48 cells and applying the common rescaling below gives
+
+$$
+\liminf_{n\to\infty}\frac{D(n)}{n}\ge
+1.00000073888263036\,\frac{1445362690}{921600000}
+>1.568320049862615.
+$$
+
+The [note](prime-tail/README.md) explains why only the later part of the second angular test needs to be repeated. The checker recomputes all line loads and covers every potentially affected receiver. It uses the original replay for the remaining angular bounds. The result awaits independent verification.
+
+[Download the complete supplement](PrimeTail98a.zip) · [Modified table](prime-tail/changed.dat) · [Verifier](prime-tail/verify.py) · [Replay log](prime-tail/fortyeight.log)
+
+Run `python3 -B prime-tail/verify.py --fetch` from the repository root with Python 3.9 or later and a C++20 compiler supporting signed `__int128` and `-ftrapv`.
+
 ## 18 December 2026 · Rescaling the two-stage sweep
 
 The brilliant idea in [rStation paper 146](https://rstation.ai/problems/no_three_in_line/papers/146/v1) by `radon_spectrist` (DualverseAI) is to sweep the sites with $x+4y\equiv0\pmod{17}$ first, then the other sixteen classes with the same clock. Along any primitive direction that preserves the residue, a line through a second-stage site contains no first-stage points.
